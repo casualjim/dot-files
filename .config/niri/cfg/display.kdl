@@ -1,9 +1,12 @@
 // ────────────── Output Configuration ──────────────
 // You can run `niri msg outputs` to get the correct name for your displays.
-// You will have to remove "/-" and edit it before it takes effect.
+// Outputs are matched by make, model and serial (as in workspaces.kdl) so DP-n connector renumbering is harmless.
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Outputs
 
-/- output "DP-1" {
-    mode "2560x1440@359.979" // Set resolution and refresh rate
-    scale 1 // No scaling (use 2 for HiDPI)
-}
+// output "Dell Inc. DELL P2715Q V7WP959M053L" {
+//     scale 1.5
+// }
+
+// output "LG Electronics LG ULTRAGEAR+ 503NTWG2P257" {
+//     scale 1.33
+// }

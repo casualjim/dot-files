@@ -14,6 +14,9 @@
 # yubikey: PIV on the YubiKey, via pcscd. tpm: bound to this machine's TPM.
 "pacman:age-plugin-yubikey" = "latest"
 "pacman:age-plugin-tpm" = "latest"
+# musl-gcc: C compiler for Rust's x86_64-unknown-linux-musl target (CC_x86_64_unknown_linux_musl in config.linux.toml).
+"pacman:musl" = "latest"
+"pacman:patchelf" = "latest"
 # Inspect the TPM (persistent handles, NV indexes): tpm2_getcap handles-persistent
 "pacman:tpm2-tools" = "latest"
 # Rootless containers: podman runs as the user, no daemon, no docker group.
@@ -31,6 +34,13 @@
 "pacman:prettyping" = "latest"
 # xmllint, used by the hk XML check.
 "pacman:libxml2" = "latest"
+# Image libraries for builds and tools that link against EXIF and WebP.
+"pacman:libexif" = "latest"
+"pacman:libwebp" = "latest"
+# libwebp-utils: cwebp, dwebp, webpmux CLIs.
+"pacman:libwebp-utils" = "latest"
+# exiftool CLI for reading and writing image metadata.
+"pacman:perl-image-exiftool" = "latest"
 "pacman:gopass" = "latest"
 # git-credential-gopass answers git's credential protocol from the gopass store (git/<host>/<user>).
 "pacman:git-credential-gopass" = "latest"

@@ -43,6 +43,11 @@ procMacro.enable = true
 # Cargo settings
 cargo.buildScripts.enable = true
 
+# Background checks through mise's cargo wrapper, so they run through mbx (mr_boxington on [tools.rust]).
+# rust-analyzer otherwise runs the toolchain's own cargo, which skips the wrapper. Same command `mbx setup`
+# writes, but resolved on PATH instead of a versioned shim; its own target dir avoids terminal lock contention.
+check.overrideCommand = ["cargo", "check", "--workspace", "--all-targets", "--target-dir", "target/rust-analyzer", "--message-format=json"]
+
 # Diagnostics
 diagnostics.experimental.enable = false
 

@@ -21,6 +21,14 @@ owner = "root"
 group = "root"
 mode = "0644"
 
+# podman-docker's tmpfiles rule points /run/docker.sock at the rootful /run/podman/podman.sock, which
+# is never started here. Same filename in /etc masks the packaged one; aim it at ivan's rootless socket.
+[bootstrap.files."/etc/tmpfiles.d/podman-docker.conf"]
+content = "L+ %t/docker.sock - - - - /run/user/1000/podman/podman.sock\n"
+owner = "root"
+group = "root"
+mode = "0644"
+
 [bootstrap.services.tailscaled]
 state = "running"
 enabled = true

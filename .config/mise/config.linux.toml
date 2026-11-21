@@ -3,6 +3,8 @@
 [env]
 # Docker API clients (compose, testcontainers) talk to the rootless podman socket.
 DOCKER_HOST = "unix://{{env.XDG_RUNTIME_DIR}}/podman/podman.sock"
+# cc-rs looks for x86_64-linux-musl-gcc for the musl target; Arch's musl package ships it as musl-gcc (C only).
+CC_x86_64_unknown_linux_musl = "musl-gcc"
 
 [bootstrap.hooks]
 post-dotfiles = "systemctl --user daemon-reload"
@@ -16,6 +18,12 @@ post-dotfiles = "systemctl --user daemon-reload"
 # Quadlet: podman generates headroom.service from it (volume dir is declared in mise.linux.toml).
 "~/.config/containers/systemd/headroom.container" = { mode = "copy" }
 "~/.config/containers/systemd/otel-desktop-viewer.container" = { mode = "copy" }
+# podman's credential helper is a registries.conf setting (containers-registries.conf(5)), not read from
+# ~/.docker/config.json. A drop-in leaves /usr/share/containers/registries.conf in force; a user registries.conf would replace it.
+"~/.config/containers/registries.conf.d/gopass.conf" = { content = "credential-helpers = [\"gopass-podman\"]\n" }
+# Wrapper for the helper above (docker-credential-gopass-podman): rootless podman runs it as UID 0, which sends gpg
+# looking in the wrong socket directory; the wrapper restores the real UID (containers/container-libs#1148).
+"~/.local/bin/docker-credential-gopass-podman" = {}
 # Edits made to copy-mode dotfiles (by apps, in the live file) are carried back into this repo.
 "~/.config/systemd/user/dotfiles-sync-back.service" = { mode = "copy" }
 "~/.local/bin/dotfiles-sync-back" = { mode = "copy" }

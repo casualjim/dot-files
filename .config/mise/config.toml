@@ -71,7 +71,8 @@ uv = "latest"
 curlie = "latest"
 bat = "latest"
 worktrunk = "latest"
-bitwarden = "latest"
+# The aqua bitwarden entry expects bw-linux-<ver>.zip; releases now ship bw-oss-linux/bw-bit-linux, so use the npm package.
+"npm:@bitwarden/cli" = "latest"
 bitwarden-secrets-manager = "latest"
 
 # Dev tools carried over from the previous machine's `paru -Qm`.
@@ -98,12 +99,17 @@ slsa-verifier = "latest"
 gh = "latest"
 difftastic = "latest"
 "github:casualjim/fmp-rs" = "latest"
+git-lfs = "latest"
+# Mr Boxington (mbx): shared Cargo compile cache. `mr_boxington = true` on [tools.rust] makes mise run cargo through it;
+# the option needs this tool in [tools]. Editor checks are routed in .config/helix/languages.toml.
+mr-boxington = "latest"
 
 [tools.rust]
 version = "stable"
 profile = "default"
 components = "llvm-tools,rust-analyzer"
-targets = "x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,aarch64-apple-darwin,aarch64-apple-ios-sim,wasm32-unknown-unknown,wasm32-wasip2"
+mr_boxington = true
+targets = "x86_64-unknown-linux-gnu,x86_64-unknown-linux-musl,aarch64-unknown-linux-gnu,aarch64-apple-darwin,aarch64-apple-ios-sim,wasm32-unknown-unknown,wasm32-wasip2"
 
 # ~/.config/mise/config.toml — global
 [env]
@@ -127,6 +133,7 @@ ZAGE_SUGGEST_TIMEOUT = "2s"
 ZAGE_ALIAS_FILE = "{{env.HOME}}/.config/zage/aliases"
 MANPAGER = "sh -c 'col -bx | bat -l man -p'"
 MANROFFOPT = "-c"
+BIFROST_BASE_URL = "https://aigateway.hel.hz.lotsa.ai/v1"
 
 # Interactive aliases, set when mise is activated (the oh-my-zsh mise plugin does that).
 # The eza aliases are not here: the oh-my-zsh eza plugin loads after mise and would override

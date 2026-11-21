@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "@devcontainers/cli": "0.90.0"
+    "@bitwarden/cli": "2026.11.1"
   }
 }
