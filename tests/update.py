@@ -39,7 +39,7 @@ fi
 if [ "$command" = "$FAIL" ]; then exit 42; fi
 ''')
     stub.chmod(0o755)
-    for name in ('arch-update', 'mise', 'podman', 'noctalia', 'npx', 'codebase-memory-mcp'):
+    for name in ('arch-update', 'mise', 'podman', 'noctalia', 'npx', 'codebase-memory-mcp', 'zsh'):
         (scripts / name).symlink_to(stub)
 
     def row(id):
@@ -57,15 +57,16 @@ if [ "$command" = "$FAIL" ]; then exit 42; fi
                                 cwd=home, env=env, capture_output=True, text=True)
         return result, log.read_text().splitlines()
 
+    ANTIDOTE = 'zsh -fc source /usr/share/zsh-antidote/antidote.zsh && antidote update'
     result, commands = run()
-    assert result.returncode == 0 and not commands, (result.stderr, commands)
+    assert result.returncode == 0 and commands == [ANTIDOTE], (result.stderr, commands)
     assert 'No updates' in result.stdout
 
     result, commands = run(['mise global:node', 'source:Noctalia community', 'container:web'])
     assert result.returncode == 0, result.stderr
     assert 'mise global:node: old -> new' in result.stdout
     assert commands == ['mise upgrade --global node', 'podman auto-update',
-                        'noctalia msg plugins update community'], commands
+                        'noctalia msg plugins update community', ANTIDOTE], commands
 
     result, commands = run(['source:codebase-memory-mcp'], ['source revision unknown'])
     assert result.returncode != 0 and not commands
@@ -76,17 +77,17 @@ if [ "$command" = "$FAIL" ]; then exit 42; fi
     assert result.returncode == 42 and commands == ['arch-update'], (result.stderr, commands)
 
     result, commands = run(['source:pi-mimir'])
-    assert result.returncode == 0 and commands == ['mise run pi-mimir-sync']
+    assert result.returncode == 0 and commands == ['mise run pi-mimir-sync', ANTIDOTE]
 
     result, commands = run(['source:pi-mimir'], patcher_changed=True)
     assert result.returncode == 0, result.stderr
-    assert commands == ['mise run pi-mimir-sync', 'mise run hindsight-patch'], commands
+    assert commands == ['mise run pi-mimir-sync', 'mise run hindsight-patch', ANTIDOTE], commands
 
     result, commands = run(['source:pi-mimir'], patcher_changed=True, fail='mise run hindsight-patch')
     pending = home / '.local/state/dotfiles/updates/hindsight-patch.pending'
     assert result.returncode == 42 and pending.is_file()
     result, commands = run(['patch:Hindsight'])
-    assert result.returncode == 0 and commands == ['mise run hindsight-patch'], result.stderr
+    assert result.returncode == 0 and commands == ['mise run hindsight-patch', ANTIDOTE], result.stderr
     assert not pending.exists()
 
     result, commands = run(['npm:Hindsight'], fail='npx @vectorize-io/hindsight-coding-agents update')
@@ -97,18 +98,23 @@ if [ "$command" = "$FAIL" ]; then exit 42; fi
     result, commands = run(['source:pi-mimir', 'npm:Hindsight'])
     assert result.returncode == 0, result.stderr
     assert commands == ['mise run pi-mimir-sync', 'npx @vectorize-io/hindsight-coding-agents update',
-                        'mise run hindsight-patch'], commands
+                        'mise run hindsight-patch', ANTIDOTE], commands
 
     result, commands = run(['source:claude-code-config'], fail='codebase-memory-mcp daemon status')
-    assert result.returncode == 0 and commands == ['mise run claude-code-config-sync']
+    assert result.returncode == 0 and commands == ['mise run claude-code-config-sync', ANTIDOTE]
 
     result, commands = run(['mise no-global:helix', 'cache:bat'])
     assert result.returncode == 0, result.stderr
-    assert commands == ['mise upgrade --no-global helix', 'mise run helix-grammars',
+    assert commands == ['mise upgrade --no-global helix', ANTIDOTE, 'mise run helix-grammars',
                         'mise run bat-cache'], commands
 
     result, commands = run(['source:codebase-memory-mcp'], fail='mise run codebase-memory-build')
-    assert result.returncode == 42 and commands == ['mise run codebase-memory-build']
+    assert result.returncode == 42 and commands == [ANTIDOTE, 'mise run codebase-memory-build']
+
+    result, commands = run(['source:codebase-memory-mcp', 'cache:bat', 'source:claude-code-config'])
+    assert result.returncode == 0, result.stderr
+    assert commands == ['mise run claude-code-config-sync', ANTIDOTE,
+                        'mise run bat-cache', 'mise run codebase-memory-build'], commands
 
     mise = shutil.which('mise')
     assert mise, 'mise is required to test the update task'
@@ -126,8 +132,8 @@ if [ "$command" = "$FAIL" ]; then exit 42; fi
                MISE_TRUSTED_CONFIG_PATHS=str(home),
                MISE_AUTO_ENV='true', MISE_OFFLINE='true', MISE_YES='1')
     for ids, errors, expected in (
-        ([], [], []),
-        (['mise global:node'], [], ['mise upgrade --global node']),
+        ([], [], [ANTIDOTE]),
+        (['mise global:node'], [], ['mise upgrade --global node', ANTIDOTE]),
         (['mise global:node'], ['check failed'], []),
     ):
         log.write_text('')

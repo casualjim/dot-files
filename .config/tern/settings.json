@@ -5,7 +5,6 @@
     "programs": true
   },
   "link_click": "Command",
-  "link_target": "Browser",
   "layout": "Studio",
   "ui_font_size": 14,
   "font_family": "Monaspace Neon NF",
@@ -14,16 +13,19 @@
   "tabs": "Vertical",
   "tmux_status": false,
   "material": "Glass",
-  "opacity": 95,
+  "opacity": 75,
   "surface_diffs": "Split",
   "surface_tab_width": 2,
   "surface_chat": "Spine",
-  "native_prompt": false,
   "prompt_style": "catppuccin",
+  "prompt_parts": {
+    "shape": "fade"
+  },
   "prefs_width": 989,
   "git": {
     "external_editor": "zed --wait",
-    "diff_split": true
+    "diff_split": true,
+    "path_tree": true
   },
   "agents": {
     "custom": [

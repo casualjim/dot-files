@@ -55,7 +55,7 @@ ruff = "latest"
 "npm:dockerfile-language-server-nodejs" = "latest"
 # The one Python tool: there is no other systemd language server. Pinned to Python 3.13 so uv uses prebuilt lxml wheels.
 "pipx:systemd-language-server" = { version = "latest", python = "3.13" } # lxml 5.4 has no wheel for 3.14 and fails to build
-tealdeer = "latest"
+tealdeer = { version = "latest", postinstall = "tldr --update" }
 delta = "latest"
 eza = "latest"
 fd = "latest"

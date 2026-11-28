@@ -18,6 +18,8 @@ MOZ_ENABLE_WAYLAND = "1"
 [dotfiles]
 "~/.config/niri" = { mode = "symlink-each" }
 "~/.config/noctalia/config.toml" = {}
+# Settings window state. Noctalia writes through a symlink (it keeps the link), so GUI changes land in the repo.
+"~/.local/state/noctalia/settings.toml" = {}
 "~/.config/fontconfig/conf.d/20-no-embedded.conf" = {}
 "~/.config/fontconfig/fonts.conf" = {}
 "~/.config/signal-desktop-flags.conf" = {}

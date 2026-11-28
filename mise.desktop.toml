@@ -46,6 +46,12 @@
 # PDF viewing, form filling, and signatures.
 "pacman:papers" = "latest"
 "aur:signed" = "latest"
+# Scanning the HP Color LaserJet MFP M182nw over the network. Printing needs nothing here: CachyOS ships
+# cups, avahi and hplip, and the printer shows up as a driverless queue. sane-airscan talks eSCL to it
+# (no HP plugin), sane brings scanimage and the SANE config, simple-scan is the GUI.
+"pacman:sane" = "latest"
+"pacman:sane-airscan" = "latest"
+"pacman:simple-scan" = "latest"
 # Build dependencies for the native Wayland screensaver.
 "pacman:pkgconf" = "latest"
 "pacman:libxkbcommon" = "latest"
@@ -87,6 +93,20 @@ groups = ["tss", "input"]
 # greetd: autologin into niri-session, tuigreet as the fallback login.
 [bootstrap.files."/etc/greetd/config.toml"]
 source = "./system/etc/greetd/config.toml"
+owner = "root"
+group = "root"
+mode = "0644"
+
+# greetd waits for network-online.target, so autologin does not start the session offline. The Wi-Fi
+# profile is a system connection with an NM-stored secret, so it connects before anyone logs in.
+# systemd creates no drop-in directory, and mise will not create a file's missing parents.
+[bootstrap.directories."/etc/systemd/system/greetd.service.d"]
+owner = "root"
+group = "root"
+mode = "0755"
+
+[bootstrap.files."/etc/systemd/system/greetd.service.d/network-online.conf"]
+source = "./system/etc/systemd/system/greetd.service.d/network-online.conf"
 owner = "root"
 group = "root"
 mode = "0644"

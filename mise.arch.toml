@@ -48,8 +48,9 @@
 "pacman:gnupg" = "latest"
 "pacman:pinentry" = "latest"
 "pacman:gocryptfs" = "latest"
-"pacman:smolvm" = "latest"
 "pacman:virglrenderer" = "latest"
+# Xvfb: virtual X server for headless GUI/browser runs.
+"pacman:xorg-server-xvfb" = "latest"
 
 # polkit prompts: a YubiKey touch, then the password. mise.fprint.toml replaces this on a machine with a
 # fingerprint reader. (system-auth is Arch's PAM stack; Ubuntu's differs.)

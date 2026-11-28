@@ -1,6 +1,9 @@
     window-rule {
         geometry-corner-radius 20 // Set every window radius to 20
         clip-to-geometry true
+        // Without this, windows that keep client-side decorations (e.g. Tern) get the focus ring painted as a
+        // solid fill behind them, which shows through their transparency.
+        draw-border-with-background false
     }
 
     window-rule {

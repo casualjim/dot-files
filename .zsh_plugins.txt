@@ -24,7 +24,7 @@ ohmyzsh/ohmyzsh path:plugins/docker-compose
 
 ohmyzsh/ohmyzsh path:plugins/kubectl
 
-romkatv/powerlevel10k
+romkatv/powerlevel10k conditional:outside_tern
 # tolkonepiu/catppuccin-powerlevel10k-themes
 
 zdharma-continuum/fast-syntax-highlighting kind:defer

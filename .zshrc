@@ -1,20 +1,27 @@
 
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
-#
-# NOTE: if p10k warns about "console output during zsh initialization", something
-# below this block printed output while the shell started (mcfly's first run did).
-# We have seen this before and it is otherwise harmless. Either let that tool finish
-# its first run once, or move this block below it.
-# `quiet` suppresses that warning; it must be set before the block below runs.
-typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
+# Tern names its executable in TERN_EXE in the shells it starts (its own shell integration keys off it).
+# Inside Tern the prompt is Tern's, so powerlevel10k is not loaded: neither its instant prompt and config
+# here nor its plugin (see `conditional:outside_tern` in ~/.zsh_plugins.txt).
+outside_tern() { [[ -z ${TERN_EXE-} ]] }
 
-# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+if outside_tern; then
+  # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
+  # Initialization code that may require console input (password prompts, [y/n]
+  # confirmations, etc.) must go above this block; everything else may go below.
+  #
+  # NOTE: if p10k warns about "console output during zsh initialization", something
+  # below this block printed output while the shell started (mcfly's first run did).
+  # We have seen this before and it is otherwise harmless. Either let that tool finish
+  # its first run once, or move this block below it.
+  # `quiet` suppresses that warning; it must be set before the block below runs.
+  typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
+  if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+    source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+  fi
+
+  # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
+  [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+fi
 
 #shellcheck shell=zsh
 
@@ -147,3 +154,8 @@ source /home/ivan/github/casualjim/zage/src/shell_integration/zsh.zsh
 export GPG_TTY=$(tty)
 
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
+
+# Tern's tern-ask (sourced from .zshenv) aliases accept-line at the first prompt. Run it after
+# zsh-autosuggestions has wrapped accept-line: aliasing the builtin makes a "builtin" widget with no
+# `.` twin, and the plugins' wrappers then fail with "No such widget `._tern_ask_orig'".
+(( ${precmd_functions[(I)_tern_ask_install]} )) && precmd_functions=(${precmd_functions:#_tern_ask_install} _tern_ask_install)

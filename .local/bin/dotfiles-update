@@ -39,7 +39,10 @@ def main():
             or set(groups.get('patch', [])) - {'Hindsight'}):
         print('Unrecognized update rows; update aborted.', file=sys.stderr)
         return 1
+    # antidote decides for itself which bundles are behind (pinned ones are skipped); current bundles are a no-op.
+    run_antidote = ('zsh', '-fc', 'source /usr/share/zsh-antidote/antidote.zsh && antidote update')
     if not updates:
+        subprocess.run(run_antidote, check=True)
         print('No updates available.')
         return 0
 
@@ -93,12 +96,12 @@ def main():
 
     for source, task in (
         ('claude-code-config', 'claude-code-config-sync'),
-        ('codebase-memory-mcp', 'codebase-memory-build'),
         ('screensaver', 'screensaver-install'),
         ('docker-credential-gopass', 'docker-credential-gopass'),
     ):
         if source in source_updates:
             run('mise', 'run', task)
+    subprocess.run(run_antidote, check=True)
 
     changed_tools = set(groups.get('checkupdates', []) + groups.get('paru', [])
                         + groups.get('mise global', []) + groups.get('mise no-global', []))
@@ -106,6 +109,10 @@ def main():
         run('mise', 'run', 'helix-grammars')
     if groups.get('cache') or 'bat' in changed_tools:
         run('mise', 'run', 'bat-cache')
+    # Last: the build refuses while any client holds the daemon (Tern and its background service included),
+    # so it is the step most likely to fail, and a failure here leaves every other update done.
+    if 'codebase-memory-mcp' in source_updates:
+        run('mise', 'run', 'codebase-memory-build')
     print('Updates complete. Review .pacnew files with sudo pacdiff; reboot after kernel or core system updates.')
     return 0
 

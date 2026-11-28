@@ -136,6 +136,8 @@ committing with jj. The tools are declared in `mise.toml`, so they are only acti
 ## Things that will bite you
 
 - **greetd is never restarted by bootstrap** (`on_change = "none"`). It runs your live session.
+  Its drop-in (`system/etc/systemd/system/greetd.service.d/network-online.conf`) makes autologin wait for
+  `network-online.target`, at most 60 s, so the session's apps do not start offline. It takes effect at the next boot.
 - **mkinitcpio drop-in ordering.** The drop-in is `05-fido2-luks.conf` so it sorts before
   `10-limine-snapper-sync.conf`, which appends `sd-btrfs-overlayfs` to `HOOKS`. A later name
   would overwrite that.
@@ -186,6 +188,9 @@ Direct script entrypoints reject other operating systems before probing or chang
   Hindsight staging or when a pi-mimir update changes the patcher.
 - Rebuilds Helix grammars and the bat cache when the check finds them stale, or after a detected update
   to the corresponding tool.
+- Runs `antidote update` when a zsh plugin bundle is behind its upstream branch (pinned bundles are skipped).
+- Builds codebase-memory last: it refuses while any client holds the daemon, including Tern and its background
+  service, so close Tern before updating or rerun once it is closed. Everything else is already done by then.
 
 The update task attempts the Hindsight compatibility patch even when staging fails and reports the failure.
 The standalone `hindsight-update` task also synchronizes pi-mimir first.
@@ -205,7 +210,8 @@ Close the terminal after reading the result. Closing it before completion report
 Built-in adapters are disabled; plugin sources are not modified.
 
 `python3 ~/.local/bin/dotfiles-update-check` lists known updates with installed and available versions.
-It checks Arch/AUR packages, mise, rootless auto-update containers, Noctalia sources, Hindsight and source builds.
+It checks Arch/AUR packages, mise, rootless auto-update containers, Noctalia sources, antidote bundles, Hindsight
+and source builds.
 Pi-mimir is consumed directly from its checkout. Its check follows the configured upstream branch and
 compares Git ancestry: an equal or locally ahead checkout is not an update. Known divergence reports an error.
 Successful binary-build and dependency-install tasks record installed revisions under
@@ -281,6 +287,9 @@ never overwritten. Run `dotfiles-sync-back` by hand to sync once. When you add o
 global mise config, the watcher notices (it also watches the repo directory behind that config), exits, and
 systemd starts it again with the new list. (`mise dot save` is something else: a checkpoint in mise's local
 history.)
+
+Noctalia's Settings window writes to `~/.local/state/noctalia/settings.toml`. That file is a symlink into this repo:
+Noctalia writes through a symlink and keeps it, so GUI changes need no sync-back.
 
 ## Services that run at login
 
