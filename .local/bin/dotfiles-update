@@ -60,7 +60,11 @@ def main():
         return subprocess.run(args, cwd=checker['ROOT'], check=check)
 
     if groups.get('checkupdates') or groups.get('paru'):
-        run('arch-update')
+        # The desktop keeps Cachy-Update's checks and prompts; a headless box has no cachy-update, so paru does both.
+        if checker['DESKTOP']:
+            run('arch-update')
+        else:
+            run('paru', '-Syu')
     if groups.get('mise self'):
         run('mise', 'self-update')
     for scope in ('global', 'no-global'):

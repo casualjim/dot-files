@@ -1,0 +1,31 @@
+# Tern's remote service for one user (root included): serves this user's own
+# session daemon over QUIC (UDP 8376, and iroh through iroh.stencil.so for
+# clients that reach it by endpoint id where UDP 8376 is not reachable).
+# Keys in ~/.ssh/authorized_keys log in as this user; nobody else can.
+# Written by `tern remote install --user` into the user's systemd
+# directory; `loginctl enable-linger` starts it at boot without a login.
+[Unit]
+Description=Tern remote sessions (this user)
+Documentation=https://stencil.so
+StartLimitIntervalSec=60
+StartLimitBurst=10
+
+[Service]
+# Tern itself is the main process (never wrap it in sudo or a shell): a
+# stop signals it, and it closes its sockets and exits.
+Type=exec
+ExecStart=/home/ivan/.local/share/tern/build/tern remote serve --user --state-dir /home/ivan/.config/tern
+Restart=on-failure
+RestartSec=2
+# Bad arguments (exit status 2) do not fix themselves by restarting.
+RestartPreventExitStatus=2
+# The session daemon it starts, and so every shell, outlives the service: a
+# stop signals only the service process. Nothing else holds its sockets
+# (they are close-on-exec), so a restart listens again at once.
+KillMode=process
+TimeoutStopSec=10
+
+[Install]
+# A user's manager starts default.target (multi-user.target is the
+# system's and never starts here).
+WantedBy=default.target

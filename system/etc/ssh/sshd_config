@@ -1,0 +1,31 @@
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKeyAlgorithms -*rsa*
+PubkeyAcceptedAlgorithms -*rsa*
+KexAlgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256@libssh.org,ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group-exchange-sha256
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-512,hmac-sha2-256,umac-128@openssh.com
+AuthenticationMethods publickey
+LogLevel VERBOSE
+Subsystem sftp  /usr/lib/ssh/sftp-server -f AUTHPRIV -l INFO
+PermitRootLogin no
+PermitUserEnvironment no
+Protocol 2
+X11Forwarding no
+AllowTcpForwarding no
+AllowStreamLocalForwarding no
+GatewayPorts no
+PermitTunnel no
+PermitEmptyPasswords no
+IgnoreRhosts yes
+UseDNS no
+Compression no
+TCPKeepAlive no
+AllowAgentForwarding no
+HostbasedAuthentication no
+AuthorizedKeysFile      .ssh/authorized_keys
+PasswordAuthentication no
+ChallengeResponseAuthentication no
+UsePAM yes
+AcceptEnv LANG LC_*
+PubkeyAuthOptions verify-required

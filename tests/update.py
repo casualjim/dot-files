@@ -24,6 +24,7 @@ import os
 from pathlib import Path
 ROOT = Path(os.environ['HOME'])
 STATE = ROOT / '.local/state'
+DESKTOP = os.environ.get('DESKTOP') == '1'
 def collect_updates():
     return json.loads(os.environ['UPDATES']), json.loads(os.environ['ERRORS'])
 ''')
@@ -39,19 +40,19 @@ fi
 if [ "$command" = "$FAIL" ]; then exit 42; fi
 ''')
     stub.chmod(0o755)
-    for name in ('arch-update', 'mise', 'podman', 'noctalia', 'npx', 'codebase-memory-mcp', 'zsh'):
+    for name in ('arch-update', 'paru', 'mise', 'podman', 'noctalia', 'npx', 'codebase-memory-mcp', 'zsh'):
         (scripts / name).symlink_to(stub)
 
     def row(id):
         return {'id': id, 'name': id.split(':', 1)[1], 'description': '',
                 'from_version': 'old', 'to_version': 'new'}
 
-    def run(ids=(), errors=(), fail='', patcher_changed=False):
+    def run(ids=(), errors=(), fail='', patcher_changed=False, desktop=True):
         log = home / 'log'
         patcher.write_text('old patcher')
         log.write_text('')
         env = dict(os.environ, HOME=str(home), PATH=str(scripts), LOG=str(log), FAIL=fail,
-                   PATCHER=str(patcher), PATCHER_CHANGED=str(int(patcher_changed)),
+                   PATCHER=str(patcher), PATCHER_CHANGED=str(int(patcher_changed)), DESKTOP=str(int(desktop)),
                    UPDATES=json.dumps([row(id) for id in ids]), ERRORS=json.dumps(errors))
         result = subprocess.run([sys.executable, str(scripts / 'dotfiles-update')],
                                 cwd=home, env=env, capture_output=True, text=True)
@@ -75,6 +76,9 @@ if [ "$command" = "$FAIL" ]; then exit 42; fi
 
     result, commands = run(['checkupdates:linux', 'source:claude-code-config'], fail='arch-update')
     assert result.returncode == 42 and commands == ['arch-update'], (result.stderr, commands)
+
+    result, commands = run(['checkupdates:linux', 'paru:aur-tool'], desktop=False)
+    assert result.returncode == 0 and commands == ['paru -Syu', ANTIDOTE], (result.stderr, commands)
 
     result, commands = run(['source:pi-mimir'])
     assert result.returncode == 0 and commands == ['mise run pi-mimir-sync', ANTIDOTE]

@@ -24,15 +24,16 @@ post-dotfiles = "systemctl --user daemon-reload"
 # Wrapper for the helper above (docker-credential-gopass-podman): rootless podman runs it as UID 0, which sends gpg
 # looking in the wrong socket directory; the wrapper restores the real UID (containers/container-libs#1148).
 "~/.local/bin/docker-credential-gopass-podman" = {}
+# User services (podman pulling for a Quadlet) must find that helper, and the git credential helper it ends up
+# running (gh, from mise), but the user manager's PATH has neither. A desktop session imports the shell's PATH
+# into it; a headless machine has no session, so set it here.
+"~/.config/environment.d/10-local-bin.conf" = { content = "PATH=${PATH}:${HOME}/.local/bin:${HOME}/.local/share/mise/shims\n" }
 # Edits made to copy-mode dotfiles (by apps, in the live file) are carried back into this repo.
 "~/.config/systemd/user/dotfiles-sync-back.service" = { mode = "copy" }
 "~/.local/bin/dotfiles-sync-back" = { mode = "copy" }
-# gpg-agent is unlocked at login from a TPM-sealed credential; the YubiKey drill is a monthly reminder.
+# gpg-agent is unlocked at login from a TPM-sealed credential.
 "~/.config/systemd/user/gpg-agent-pass.service" = { mode = "copy" }
-"~/.config/systemd/user/yubikey-drill.service" = { mode = "copy" }
-"~/.config/systemd/user/yubikey-drill.timer" = { mode = "copy" }
 "~/.local/bin/gpg-agent-pass" = { mode = "copy" }
-"~/.local/bin/yubikey-drill" = { mode = "copy" }
 # Linux-only git credential helper for the Gitea host, via the `gt` CLI (package gitea-cli).
 # It lives in os.gitconfig, which ~/.config/git/config includes. macOS gets its own version of
 # that file from config.macos.toml.

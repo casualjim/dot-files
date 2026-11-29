@@ -4,6 +4,8 @@
 #   mise.linux.toml    any Linux (loaded automatically): TPM/YubiKey/gpg/gopass, podman, polkit and PAM
 #   mise.arch.toml     Arch and CachyOS, headless or desktop: the pacman/aur package names
 #   mise.desktop.toml  a machine with a desktop (CachyOS + niri + Noctalia): the session, apps, AppImages
+#   mise.luks.toml     opt-in: a LUKS root booted by Limine, the FIDO2 initramfs drop-in and its tasks
+#   mise.headless.toml opt-in: a machine without a desktop, reached remotely (tern-remote, linger)
 #   (mise.ubuntu.toml  will hold the apt equivalents when an Ubuntu box needs them)
 #
 # arch, ubuntu and desktop are config environments that mise cannot detect by itself: pick them per
@@ -60,9 +62,9 @@ ln -sf "$MISE_PROJECT_ROOT/.config/mise/config.toml" "$HOME/.config/mise/config.
 """
 
 [tasks.set-env]
-description = "Say what this machine is: mise run set-env arch desktop fprint (or just arch, or ubuntu). Run it before the first bootstrap"
-# arch, ubuntu, desktop and fprint cannot be detected, so they are a per-machine choice that stays out of the repo.
-usage = 'arg "<env>" var=#true help="arch, ubuntu, desktop, fprint"'
+description = "Say what this machine is: mise run set-env arch desktop fprint luks, or arch headless (or ubuntu). Run it before the first bootstrap"
+# arch, ubuntu, desktop, headless, fprint and luks cannot be detected, so they are a per-machine choice that stays out of the repo.
+usage = 'arg "<env>" var=#true help="arch, ubuntu, desktop, headless, fprint, luks"'
 shell = "bash -c"
 run = '''
 set -euo pipefail

@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -18,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if not (ROOT / 'mise.toml').is_file():
     ROOT = HOME / 'github/casualjim/dot-files'
 TIMEOUT = 7
+# The desktop is the machine whose shell is Noctalia. A headless one has no Noctalia plugins and no screensaver.
+DESKTOP = shutil.which('noctalia') is not None
 
 
 def command(*args, codes=(0,), cwd=None, timeout=TIMEOUT):
@@ -301,15 +304,16 @@ def collect_updates():
         'mise global tools': lambda: mise_tools('--global'),
         'mise project tools': lambda: mise_tools('--no-global'),
         'mise self': mise_self,
-        'Noctalia sources': plugins,
         'containers': containers,
         'Hindsight': hindsight,
         'Hindsight compatibility': hindsight_patch,
         'pi-mimir': lambda: checkout('pi-mimir', HOME / 'github/casualjim/pi-mimir'),
-        'screensaver': screensaver,
         'Helix grammars': helix_grammars,
         'bat cache': bat_cache,
     }
+    if DESKTOP:
+        jobs['Noctalia sources'] = plugins
+        jobs['screensaver'] = screensaver
     for name, url, branch in (
         ('claude-code-config', 'https://github.com/casualjim/claude-code-config', 'HEAD'),
         ('codebase-memory-mcp', 'https://github.com/DeusData/codebase-memory-mcp', 'HEAD'),

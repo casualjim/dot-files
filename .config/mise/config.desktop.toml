@@ -41,6 +41,10 @@ MOZ_ENABLE_WAYLAND = "1"
 "~/.config/systemd/user/screensaver.service" = { mode = "copy" }
 "~/.config/systemd/user/keyring-unlock.service" = { mode = "copy" }
 "~/.local/bin/keyring-unlock" = { mode = "copy" }
+# The YubiKey drill opens a terminal through niri, so it only exists where there is a desktop.
+"~/.config/systemd/user/yubikey-drill.service" = { mode = "copy" }
+"~/.config/systemd/user/yubikey-drill.timer" = { mode = "copy" }
+"~/.local/bin/yubikey-drill" = { mode = "copy" }
 "~/.local/bin/appimage-integrate" = { mode = "copy" }
 # `zed` is `zeditor` on Arch. A script, not a shell alias, so launchers and Noctalia plugins find it.
 "~/.local/bin/zed" = {}

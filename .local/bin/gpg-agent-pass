@@ -20,7 +20,18 @@ if [[ ${#keygrips[@]} -eq 0 ]]; then
   exit 1
 fi
 
+if [[ -z ${CREDENTIALS_DIRECTORY:-} && ! -f $cred ]]; then
+  echo "gpg-agent-pass: $cred is missing; seal the passphrase with \`mise run seal-gpg\`" >&2
+  exit 1
+fi
+
 for keygrip in "${keygrips[@]}"; do
-  systemd-creds decrypt --name=gpg "$cred" - |
-    /usr/lib/gnupg/gpg-preset-passphrase --preset "$keygrip"
+  # A headless host's unit loads the credential itself (gpg-agent-pass.service.d/headless.conf):
+  # linger gives it no local session for the polkit rule.
+  if [[ -n ${CREDENTIALS_DIRECTORY:-} ]]; then
+    /usr/lib/gnupg/gpg-preset-passphrase --preset "$keygrip" <"$CREDENTIALS_DIRECTORY/gopass"
+  else
+    systemd-creds decrypt --name=gpg "$cred" - |
+      /usr/lib/gnupg/gpg-preset-passphrase --preset "$keygrip"
+  fi
 done

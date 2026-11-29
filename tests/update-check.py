@@ -128,6 +128,14 @@ urllib.request.urlopen = open_url
     assert rows['npm:Hindsight']['to_version'] == '2.0'
     assert rows['container:app']['from_version'] == 'sha256:old'
     assert rows['container:app']['to_version'] == 'sha256:new'
+    headless = home / 'headless'
+    headless.mkdir()
+    for name in ('checkupdates', 'paru', 'mise', 'git', 'podman', 'bat'):
+        (headless / name).symlink_to(stub)
+    data, stderr = run(CHANGED='1', MISE_OUTDATED='1', OLD_RELEASE='1', PATH=str(headless))
+    ids = {row['id'] for row in data['updates']}
+    assert 'source:Noctalia community' not in ids and 'source:screensaver' not in ids, ids
+    assert 'checkupdates:linux' in ids and 'INCOMPLETE' not in data['info'] and not stderr, (data, stderr)
     data, stderr = run(FAIL_CHECK='1', CHANGED='1')
     assert 'database unavailable' in data['info'] and 'database unavailable' in stderr
     assert any(row['name'] == 'aur-tool' for row in data['updates'])

@@ -16,12 +16,14 @@ Nothing secret lives here. See [Secrets](#secrets).
 | --- | --- |
 | `mise.toml` | What works on macOS and Linux: the check tools, `set-env`, identity and helper tasks. Run from this directory. |
 | `mise.linux.toml` | Any Linux (loaded automatically): TPM, YubiKey, gpg and gopass setup, podman, tailscale, polkit. |
-| `mise.arch.toml` | Arch and CachyOS, headless or desktop: the pacman and aur packages, the PAM and initramfs files. |
+| `mise.arch.toml` | Arch and CachyOS, headless or desktop: the pacman and aur packages and the polkit PAM file. |
 | `mise.desktop.toml` | A machine with a desktop: apps, greetd, the keyring, Voxtype, the Chrome policy. |
 | `mise.fprint.toml` | A machine with a fingerprint reader: the PAM file that tries it first. |
+| `mise.luks.toml` | Opt-in, for a LUKS root booted by Limine: the systemd initramfs drop-in for FIDO2 unlock, `rebuild-initramfs` and `enroll-fido2`. A machine that already boots the way it should leaves it out. |
+| `mise.headless.toml` | Opt-in, for a machine without a desktop reached remotely: the `tern-remote` user service and the `linger` task. |
 | `.config/mise/config.toml` | The **global** mise config shared by every OS: `[tools]`, `[env]`, and the `[dotfiles]` table that maps files here to `~`. |
-| `.config/mise/config.linux.toml`, `config.desktop.toml`, `config.macos.toml` | The same split for the global config: Linux-wide, desktop-only (niri, AppImages, nirinit), macOS-only. |
-| `.config/mise/miserc.toml` | Turns on `auto_env` so the per-OS files load. `arch`, `ubuntu`, `desktop` and `fprint` cannot be detected, so you choose them per machine (below). |
+| `.config/mise/config.linux.toml`, `config.desktop.toml`, `config.headless.toml`, `config.macos.toml` | The same split for the global config: Linux-wide, desktop-only (niri, AppImages, nirinit), headless-only (the `tern-remote` unit), macOS-only. |
+| `.config/mise/miserc.toml` | Turns on `auto_env` so the per-OS files load. `arch`, `ubuntu`, `desktop`, `headless`, `fprint` and `luks` cannot be detected, so you choose them per machine (below). |
 | `.config/` and `.local/` | Dotfiles, symlinked or copied into `~` by `mise dot apply`. |
 | `.zshrc`, `.zsh_plugins.txt`, `.p10k.zsh` | Shell (zsh, antidote, powerlevel10k). The same files are used on macOS. |
 | `system/` | Files that belong under `/etc`, copied there by `mise bootstrap`. |
@@ -37,7 +39,7 @@ git clone <this repo> ~/github/casualjim/dot-files    # the path is set in .conf
 cd ~/github/casualjim/dot-files
 mise trust
 mise run link-global-config      # links ~/.config/mise/config.toml to this repo's copy
-mise run set-env arch desktop    # what this machine is: arch, ubuntu, desktop, fprint (galileo: arch desktop fprint)
+mise run set-env arch desktop    # arch, ubuntu, desktop, fprint, luks (galileo: arch desktop fprint luks)
 mise install                     # tools first: zage-install below needs the zage binary
 mise run zage-install            # services in mise.toml expect zage's units to exist
 mise dot apply                   # BEFORE bootstrap: several user units are dotfiles (see below)
@@ -71,7 +73,7 @@ you to the `tss` and `input` groups, and the TPM and Voxtype need them.
    That is what is in use now. `voxtype-setup` is the Qwen3-ASR alternative (the last one you run wins).
    `voxtype-gpu` is an optional Vulkan backend.
 8. By hand: log in to Dropbox (the tray icon needs `libayatana-appindicator`, already installed).
-9. Optional: `enroll-fido2` (a LUKS keyslot; **verify the flags first**, TODO in the task), then
+9. Only with `luks`: `enroll-fido2` (a LUKS keyslot; **verify the flags first**, TODO in the task), then
    `rebuild-initramfs` after touching the mkinitcpio drop-in.
 
 `mise tasks` lists every task. The ones not in the sequence above:
@@ -80,7 +82,7 @@ you to the `tss` and `input` groups, and the TPM and Voxtype need them.
 | --- | --- |
 | `bat-cache` | After the Catppuccin bat themes change. |
 | `check`, `hooks` | The repo's checks and the git pre-commit hook; see [Checks](#checks). |
-| `rebuild-initramfs` | After the mkinitcpio drop-in changes. |
+| `rebuild-initramfs` | `luks` only. After the mkinitcpio drop-in changes. |
 | `seal-keyring`, `seal-gpg` | Re-run after changing the keyring or GPG passphrase. |
 | `register-u2f` | Re-run to change which YubiKeys are registered. It rewrites the whole file. |
 | `docker-credential-gopass` | Build the Docker credential helper from the fork (branch `mine`) into `~/.local/bin`. Run after bootstrap; it needs Go from mise and the gopass store (`gopass clone https://github.com/casualjim/gopass`). |
@@ -138,7 +140,7 @@ committing with jj. The tools are declared in `mise.toml`, so they are only acti
 - **greetd is never restarted by bootstrap** (`on_change = "none"`). It runs your live session.
   Its drop-in (`system/etc/systemd/system/greetd.service.d/network-online.conf`) makes autologin wait for
   `network-online.target`, at most 60 s, so the session's apps do not start offline. It takes effect at the next boot.
-- **mkinitcpio drop-in ordering.** The drop-in is `05-fido2-luks.conf` so it sorts before
+- **mkinitcpio drop-in ordering (`luks` only).** The drop-in is `05-fido2-luks.conf` so it sorts before
   `10-limine-snapper-sync.conf`, which appends `sd-btrfs-overlayfs` to `HOOKS`. A later name
   would overwrite that.
 - **`fontfeatures` in fontconfig hangs Pango apps.** `fonts.conf` must not append `fontfeatures`
@@ -172,13 +174,14 @@ committing with jj. The tools are declared in `mise.toml`, so they are only acti
 
 ## Updating
 
-From this checkout, run `mise run update` on the Arch desktop. It checks for outdated items before running
-updates sequentially. A failed or incomplete check stops the task before any updates. An update failure stops
-later actions. Rerun after resolving the failure; interactive package prompts remain available.
+From this checkout, run `mise run update` on an Arch machine, desktop or headless. It checks for outdated items
+before running updates sequentially. A failed or incomplete check stops the task before any updates. An update
+failure stops later actions. Rerun after resolving the failure; interactive package prompts remain available.
 The updater task, scripts and Noctalia adapter are declared only in the Linux mise configs.
 Direct script entrypoints reject other operating systems before probing or changing anything.
 
-- Runs `arch-update` when repository or AUR packages are outdated, retaining Cachy-Update's checks and prompts.
+- Runs `arch-update` on the desktop, retaining Cachy-Update's checks and prompts, or `paru -Syu` on a headless machine,
+  when repository or AUR packages are outdated.
 - Disables `arch-update.timer` through bootstrap and its separate tray through an XDG autostart `Hidden=true`
   override. Log out once after applying if that tray is already running.
 - Updates mise itself and outdated global and checkout tools, respecting configured version constraints.
@@ -228,8 +231,9 @@ Isolated checks without live upgrades:
 `python3 tests/update-launch.py`, `python3 tests/hindsight-update.py`, and `python3 tests/codebase-memory-update.py`.
 The Hindsight regression uses the pi-mimir checkout and an installed Node to patch an isolated runtime fixture.
 
-Run inside the graphical session so Noctalia IPC is available. This entrypoint is for the configured Arch desktop,
-not macOS or Ubuntu. Tern and its components, Claude Code, Codex, pi and other self-updating apps keep their own
+On the desktop, run inside the graphical session so Noctalia IPC is available. A machine without Noctalia is
+treated as headless: it skips the Noctalia plugin and screensaver checks. Arch and CachyOS only, not macOS or Ubuntu.
+Tern and its components, Claude Code, Codex, pi and other self-updating apps keep their own
 update ownership. No automatic config migration, orphan removal or reboot. Review `.pacnew` files with
 `sudo pacdiff` and reboot after kernel or core system updates.
 
@@ -257,7 +261,7 @@ fnox's age provider encrypts to several recipients. None of the private keys is 
 The identity files are untracked: they name a serial and a slot, or hold a key blob wrapped by one
 machine's TPM. A TPM key is useless on another machine, so keep the YubiKey recipient in the list.
 
-Because the PIN is long and rarely typed, `yubikey-drill` (a user timer, `yubikey-drill.timer`)
+On the desktop, because the PIN is long and rarely typed, `yubikey-drill` (a user timer, `yubikey-drill.timer`)
 opens a terminal once a drill is more than 25 days old and keeps asking daily until it is done.
 It decrypts a canary file with the YubiKey: one PIN attempt, one touch. Run it by hand any time
 with `yubikey-drill`. Three wrong PINs block the PIN, so stop after one miss.
@@ -275,6 +279,9 @@ gpg-agent is unlocked at login the same way as the keyring, from a TPM-sealed cr
 At login `gpg-agent-pass` presets the passphrase for the encryption subkey only. gopass can then
 decrypt without a prompt, and nothing can sign with the key. `gpg-agent.conf` allows presetting and
 caches for a day (a week at most); `systemctl --user restart gpg-agent-pass` after that.
+
+On a headless machine linger starts the unit with no local session, so the polkit rule cannot match. There the unit
+loads the credential itself (`gpg-agent-pass.service.d/headless.conf`), and `mise run seal-gpg` seals it user-scoped.
 
 ## Keeping copies in step
 
@@ -305,6 +312,8 @@ Besides the desktop pieces, user services are declared in `mise.linux.toml`:
 - `otel-desktop-viewer.service` runs `ghcr.io/ctrlspice/otel-desktop-viewer:latest` as a rootless Quadlet.
   UI: `http://127.0.0.1:8376`; OTLP gRPC: `127.0.0.1:4317`; OTLP HTTP: `http://127.0.0.1:4318`.
   All published ports bind only to IPv4 loopback. The existing Podman timer handles image updates.
+- `tern-remote.service` (headless only) serves Tern's remote sessions. `tern remote install --user` wrote it; the
+  repo keeps a copy. Run `mise run linger` once so it and headroom start at boot without a login.
 
 ## Coding-agent config is not tracked
 

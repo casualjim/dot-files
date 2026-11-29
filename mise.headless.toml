@@ -1,0 +1,24 @@
+# A machine without a desktop, reached remotely (select it with `mise run set-env arch headless`).
+# The tern-remote unit itself is a dotfile in ~/.config/mise/config.headless.toml.
+
+# Tern's remote sessions: serves this user's session daemon over QUIC, so Tern on another machine can attach.
+# The unit's [Install] wires it to default.target; linger (below) starts that at boot without a login.
+[bootstrap.services."tern-remote.service"]
+scope = "user"
+state = "running"
+enabled = true
+
+# gpg-agent-pass.service.d/headless.conf has the unit load the credential itself: linger starts it with no
+# local session for the polkit rule, and the user manager decrypts a user-scoped credential without polkit.
+[tasks.seal-gpg]
+description = "Seal your GPG passphrase to this machine's TPM so gpg-agent is unlocked at boot (re-run after changing it)"
+run = """
+systemd-ask-password "GPG passphrase:" | tr -d '\\n' \\
+  | systemd-creds --user encrypt --with-key=host+tpm2 --name=gopass - "$HOME/.config/gpg-unlock.cred"
+chmod 600 "$HOME/.config/gpg-unlock.cred"
+systemctl --user restart gpg-agent-pass.service
+"""
+
+[tasks.linger]
+description = "Start this user's services at boot without a login (tern-remote, headroom)"
+run = "sudo loginctl enable-linger $USER"

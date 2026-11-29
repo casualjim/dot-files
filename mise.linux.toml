@@ -14,6 +14,13 @@ owner = "root"
 group = "root"
 mode = "0644"
 
+# Hardened sshd: public keys only, no RSA, post-quantum key exchange first, no forwarding, no root login.
+[bootstrap.files."/etc/ssh/sshd_config"]
+source = "./system/etc/ssh/sshd_config"
+owner = "root"
+group = "root"
+mode = "0644"
+
 # podman-docker: an empty marker file silences "Emulate Docker CLI using podman" on every call.
 [bootstrap.files."/etc/containers/nodocker"]
 content = ""
@@ -41,12 +48,6 @@ enabled = true
 # Rootless podman API socket, socket-activated. Clients use
 # DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock
 [bootstrap.services."podman.socket"]
-scope = "user"
-state = "running"
-enabled = true
-
-# yubikey-drill.service and .timer are dotfiles; the timer opens a terminal when a drill is due.
-[bootstrap.services."yubikey-drill.timer"]
 scope = "user"
 state = "running"
 enabled = true

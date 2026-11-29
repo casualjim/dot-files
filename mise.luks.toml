@@ -1,0 +1,26 @@
+# A LUKS root unlocked with a FIDO2 token, on CachyOS booted by Limine (select it with
+# `mise run set-env ... luks`). Opt-in: the drop-in below replaces the initramfs HOOKS with a systemd initrd,
+# and that lands at the next `mkinitcpio -P`, including the one every kernel update runs. A machine that
+# already boots the way it should leaves this environment out.
+
+# mkinitcpio: systemd initrd with sd-encrypt (FIDO2 LUKS) and an early keyboard hook.
+# After this changes, run: mise run rebuild-initramfs
+[bootstrap.files."/etc/mkinitcpio.conf.d/05-fido2-luks.conf"]
+source = "./system/etc/mkinitcpio.conf.d/05-fido2-luks.conf"
+owner = "root"
+group = "root"
+mode = "0644"
+
+[tasks.rebuild-initramfs]
+description = "Rebuild the initramfs and the Limine entries after touching mkinitcpio config"
+run = "sudo mkinitcpio -P && sudo limine-update"
+
+[tasks.enroll-fido2]
+description = "List FIDO2 devices and enroll a token as a LUKS keyslot (interactive, needs a touch)"
+# TODO: confirm the exact user-verification / PIN flags used originally against
+# `sudo cryptsetup luksDump "$LUKS_DEV"` before relying on this on a new machine.
+run = """
+: "${LUKS_DEV:=/dev/nvme0n1p2}"
+systemd-cryptenroll --fido2-device=list
+sudo systemd-cryptenroll --fido2-device=auto "$LUKS_DEV"
+"""

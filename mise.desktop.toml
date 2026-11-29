@@ -138,6 +138,12 @@ state = "stopped"
 enabled = false
 masked = true
 
+# yubikey-drill.service and .timer are dotfiles; the timer opens a terminal when a drill is due.
+[bootstrap.services."yubikey-drill.timer"]
+scope = "user"
+state = "running"
+enabled = true
+
 # keyring-unlock.service is a dotfile (~/.config/systemd/user/); mise only enables it.
 [bootstrap.services."keyring-unlock.service"]
 scope = "user"

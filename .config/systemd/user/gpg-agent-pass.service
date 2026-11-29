@@ -3,7 +3,6 @@ Description=Preset the GPG passphrase into gpg-agent from a TPM-sealed credentia
 Documentation=man:gpg-preset-passphrase(1) man:systemd-creds(1)
 Wants=gpg-agent.socket
 After=gpg-agent.socket
-ConditionPathExists=%h/.config/gpg-unlock.cred
 
 [Service]
 Type=oneshot

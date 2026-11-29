@@ -1,0 +1,6 @@
+# A machine without a desktop (select it with `mise run set-env arch headless`; see the root mise.toml).
+[dotfiles]
+# Written by `tern remote install --user`; a copy so `systemctl --user disable` cannot delete the link.
+"~/.config/systemd/user/tern-remote.service" = { mode = "copy" }
+# The headless gpg-agent-pass loads its credential through the unit (see mise.headless.toml's seal-gpg).
+"~/.config/systemd/user/gpg-agent-pass.service.d/headless.conf" = { mode = "copy" }
