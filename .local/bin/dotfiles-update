@@ -15,17 +15,19 @@ def main():
         return 1
     checker = runpy.run_path(str(CHECKER))
     updates, errors = checker['collect_updates']()
-    if errors:
-        for error in errors:
-            print(error, file=sys.stderr)
-        return 1
+    # A failed check skips only its own component. Hindsight is patched from the pi-mimir checkout, so it waits on that check.
+    for error in errors:
+        print(error, file=sys.stderr)
+    if any(error.startswith('pi-mimir:') for error in errors):
+        updates = [row for row in updates if row['name'] != 'Hindsight']
+    status = 1 if errors else 0
 
     groups = {}
     for row in updates:
         kind, name = row['id'].split(':', 1)
         groups.setdefault(kind, []).append(name)
 
-    known = {'checkupdates', 'paru', 'mise self', 'mise global', 'mise no-global',
+    known = {'checkupdates', 'paru', 'mise self', 'mise global',
              'container', 'source', 'npm', 'grammar', 'cache', 'patch'}
     unknown = groups.keys() - known
     sources = {'pi-mimir', 'claude-code-config', 'codebase-memory-mcp',
@@ -43,8 +45,9 @@ def main():
     run_antidote = ('zsh', '-fc', 'source /usr/share/zsh-antidote/antidote.zsh && antidote update')
     if not updates:
         subprocess.run(run_antidote, check=True)
-        print('No updates available.')
-        return 0
+        if not errors:
+            print('No updates available.')
+        return status
 
     pi_changed = 'pi-mimir' in groups.get('source', [])
     patcher = Path.home() / 'github/casualjim/pi-mimir/packages/pi-hindsight/patch-dist.mjs'
@@ -67,10 +70,8 @@ def main():
             run('paru', '-Syu')
     if groups.get('mise self'):
         run('mise', 'self-update')
-    for scope in ('global', 'no-global'):
-        tools = groups.get('mise ' + scope, [])
-        if tools:
-            run('mise', 'upgrade', '--' + scope, *tools)
+    if groups.get('mise global'):
+        run('mise', 'upgrade', '--global', *groups['mise global'])
     if groups.get('container'):
         run('podman', 'auto-update')
     for source in groups.get('source', []):
@@ -108,7 +109,7 @@ def main():
     subprocess.run(run_antidote, check=True)
 
     changed_tools = set(groups.get('checkupdates', []) + groups.get('paru', [])
-                        + groups.get('mise global', []) + groups.get('mise no-global', []))
+                        + groups.get('mise global', []))
     if groups.get('grammar') or 'helix' in changed_tools:
         run('mise', 'run', 'helix-grammars')
     if groups.get('cache') or 'bat' in changed_tools:
@@ -118,7 +119,9 @@ def main():
     if 'codebase-memory-mcp' in source_updates:
         run('mise', 'run', 'codebase-memory-build')
     print('Updates complete. Review .pacnew files with sudo pacdiff; reboot after kernel or core system updates.')
-    return 0
+    if errors:
+        print('Skipped components with failed checks; see errors above.', file=sys.stderr)
+    return status
 
 
 if __name__ == '__main__':

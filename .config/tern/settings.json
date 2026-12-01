@@ -18,13 +18,14 @@
   "surface_tab_width": 2,
   "surface_chat": "Spine",
   "prompt_style": "catppuccin",
-  "prompt_parts": {
-    "shape": "fade"
-  },
   "prefs_width": 989,
+  "file_tree": {
+    "width": 357
+  },
   "git": {
     "external_editor": "zed --wait",
     "diff_split": true,
+    "diff_file_view": true,
     "path_tree": true
   },
   "agents": {

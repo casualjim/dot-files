@@ -69,9 +69,13 @@ if [ "$command" = "$FAIL" ]; then exit 42; fi
     assert commands == ['mise upgrade --global node', 'podman auto-update',
                         'noctalia msg plugins update community', ANTIDOTE], commands
 
-    result, commands = run(['source:codebase-memory-mcp'], ['source revision unknown'])
-    assert result.returncode != 0 and not commands
+    result, commands = run(['mise global:node'], ['claude-code-config: source revision unknown'])
+    assert result.returncode == 1 and commands == ['mise upgrade --global node', ANTIDOTE], commands
     assert 'source revision unknown' in result.stderr
+    assert 'No updates' not in result.stdout
+
+    result, commands = run(['npm:Hindsight'], ['pi-mimir: local commits on top of main@origin'])
+    assert result.returncode == 1 and commands == [ANTIDOTE], 'Hindsight updated without its pi-mimir patcher'
     assert 'No updates' not in result.stdout
 
     result, commands = run(['checkupdates:linux', 'source:claude-code-config'], fail='arch-update')
@@ -107,9 +111,9 @@ if [ "$command" = "$FAIL" ]; then exit 42; fi
     result, commands = run(['source:claude-code-config'], fail='codebase-memory-mcp daemon status')
     assert result.returncode == 0 and commands == ['mise run claude-code-config-sync', ANTIDOTE]
 
-    result, commands = run(['mise no-global:helix', 'cache:bat'])
+    result, commands = run(['mise global:helix', 'cache:bat'])
     assert result.returncode == 0, result.stderr
-    assert commands == ['mise upgrade --no-global helix', ANTIDOTE, 'mise run helix-grammars',
+    assert commands == ['mise upgrade --global helix', ANTIDOTE, 'mise run helix-grammars',
                         'mise run bat-cache'], commands
 
     result, commands = run(['source:codebase-memory-mcp'], fail='mise run codebase-memory-build')
@@ -138,7 +142,7 @@ if [ "$command" = "$FAIL" ]; then exit 42; fi
     for ids, errors, expected in (
         ([], [], [ANTIDOTE]),
         (['mise global:node'], [], ['mise upgrade --global node', ANTIDOTE]),
-        (['mise global:node'], ['check failed'], []),
+        (['mise global:node'], ['check failed'], ['mise upgrade --global node', ANTIDOTE]),
     ):
         log.write_text('')
         result = subprocess.run([mise, 'run', 'update'], cwd=home, capture_output=True, text=True,

@@ -96,7 +96,27 @@ def source(name, url, branch='HEAD', installed=None):
     return [update(name, installed, remote, 'source')] if installed.lower() != remote.lower() else []
 
 
+def jj_checkout(name, repo):
+    # Same contract as the pi-mimir-sync task: main@origin, fast-forward only.
+    def jj(*args):
+        return command('jj', '-R', str(repo), '--ignore-working-copy', *args)
+    remotes = dict(line.split(maxsplit=1) for line in jj('git', 'remote', 'list').splitlines())
+    if 'origin' not in remotes:
+        raise ValueError(f'{name}: no origin remote')
+    target = git_remote(remotes['origin'].strip(), 'refs/heads/main')
+    if jj('log', '--no-graph', '-r', f'present({target}) & ::@', '-T', 'commit_id').strip():
+        return []
+    local = jj('log', '--no-graph', '-r', '::@ ~ ::main@origin ~ (empty() & description(exact:""))',
+               '-T', 'commit_id ++ "\\n"').strip()
+    if local:
+        raise ValueError(f'{name}: local commits on top of main@origin; cannot fast-forward')
+    installed = jj('log', '--no-graph', '-r', 'heads(::@ & ::main@origin)', '-T', 'commit_id').strip()
+    return [update(name, installed, target, 'source')]
+
+
 def checkout(name, repo):
+    if (repo / '.jj').is_dir():
+        return jj_checkout(name, repo)
     args = ('git', '-C', str(repo))
     installed = command(*args, 'rev-parse', 'HEAD').strip()
     ref = command(*args, 'symbolic-ref', '--quiet', 'HEAD').strip()
@@ -302,7 +322,6 @@ def collect_updates():
         'Arch packages': lambda: packages('checkupdates'),
         'AUR packages': lambda: packages('paru', '-Qua'),
         'mise global tools': lambda: mise_tools('--global'),
-        'mise project tools': lambda: mise_tools('--no-global'),
         'mise self': mise_self,
         'containers': containers,
         'Hindsight': hindsight,

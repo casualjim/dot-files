@@ -147,7 +147,18 @@ shell = "bash -c"
 run = '''
 set -euo pipefail
 dir="$HOME/github/casualjim/pi-mimir"
-if [[ -d $dir/.git ]]; then
+if [[ -d $dir/.jj ]]; then
+  jj -R "$dir" git fetch --remote origin -b main
+  # Fast-forward only, like git pull --ff-only: never move past local work.
+  if [[ -z $(jj -R "$dir" log --no-graph -r 'main@origin & ::@' -T 'commit_id') ]]; then
+    work=$(jj -R "$dir" log --no-graph -r '::@ ~ ::main@origin ~ (empty() & description(exact:""))' -T 'commit_id ++ "\n"')
+    if [[ -n $work ]]; then
+      printf '%s\n' 'pi-mimir: local commits on top of an older main; rebase them yourself' >&2
+      exit 1
+    fi
+    jj -R "$dir" new main@origin
+  fi
+elif [[ -d $dir/.git ]]; then
   git -C "$dir" pull --ff-only
 else
   mkdir -p "$(dirname "$dir")"

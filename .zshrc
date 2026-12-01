@@ -167,3 +167,6 @@ if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)
 # zsh-autosuggestions has wrapped accept-line: aliasing the builtin makes a "builtin" widget with no
 # `.` twin, and the plugins' wrappers then fail with "No such widget `._tern_ask_orig'".
 (( ${precmd_functions[(I)_tern_ask_install]} )) && precmd_functions=(${precmd_functions:#_tern_ask_install} _tern_ask_install)
+
+# Added by codebase-memory-mcp install
+export PATH="/home/ivan/.local/bin:$PATH"

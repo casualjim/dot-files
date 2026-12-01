@@ -187,7 +187,8 @@ Direct script entrypoints reject other operating systems before probing or chang
   when repository or AUR packages are outdated.
 - Disables `arch-update.timer` through bootstrap and its separate tray through an XDG autostart `Hidden=true`
   override. Log out once after applying if that tray is already running.
-- Updates mise itself and outdated global and checkout tools, respecting configured version constraints.
+- Updates mise itself and outdated global tools, respecting configured version constraints. The repo's own check
+  tools (`mise.toml`: hk, oxlint, taplo, ...) are not upgraded; bump them by hand when you want to.
 - Runs `podman auto-update` when containers are outdated. The existing auto-update timer remains enabled.
 - Updates only changed Noctalia plugin sources and source builds.
 - Updates Hindsight only when its installed package is outdated. Reapplies its compatibility patch after
