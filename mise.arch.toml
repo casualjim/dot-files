@@ -1,7 +1,32 @@
 # Arch and CachyOS, headless or desktop (select it with `mise run set-env arch ...`). The pacman and aur
 # package names for everything that is not desktop-only; desktop packages are in mise.desktop.toml.
 # An Ubuntu machine would get the apt equivalents in mise.ubuntu.toml.
+# smolvm from the smol-machines pacman repo, not the AUR's or a distro's (those link the stock libkrun, which
+# lacks symbols smolvm needs). SigLevel is the vendor's: the repo is unsigned.
+[bootstrap.files."/etc/pacman.d/smol-machines.conf"]
+content = """
+[smol-machines]
+SigLevel = Optional TrustAll
+Server = https://smol-machines.github.io/smolvm/pacman/$arch
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+phase = "pre-packages"
+
+# pacman.conf has no drop-in directory, so include the file above from it.
+[bootstrap.files."/etc/pacman.conf"]
+id = "smol-machines"
+block = "Include = /etc/pacman.d/smol-machines.conf\n"
+phase = "pre-packages"
+
+# mise checks installed packages (pacman -Q) before its own -Sy, even with --update, and that check fails
+# while a newly added repo has no database yet. Download it only when it is missing.
+[bootstrap.hooks]
+pre-packages = "test -f /var/lib/pacman/sync/smol-machines.db || sudo pacman -Sy"
+
 [bootstrap.packages]
+"pacman:smolvm" = "latest"
 "pacman:paru" = "latest"
 "pacman:tailscale" = "latest"
 "pacman:libfido2" = "latest"

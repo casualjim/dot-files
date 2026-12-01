@@ -28,6 +28,7 @@
     "path_tree": true
   },
   "agents": {
+    "auto_acp": true,
     "custom": [
       {
         "id": "pi",
