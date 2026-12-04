@@ -55,6 +55,9 @@
 # Build dependencies for the native Wayland screensaver.
 "pacman:pkgconf" = "latest"
 "pacman:libxkbcommon" = "latest"
+"pacman:wayland-protocols" = "latest"
+"pacman:nlohmann-json" = "latest"
+"pacman:stb" = "latest"
 
 # Chat and secrets
 "pacman:discord" = "latest"
@@ -111,6 +114,21 @@ owner = "root"
 group = "root"
 mode = "0644"
 
+# Hand the password to gnome-keyring's control socket: a password login through greetd, or `login` (the PAM
+# service the noctalia lock screen authenticates through), unlocks the login keyring. No auto_start: only
+# keyring-unlock.service starts the daemon, so PAM never spawns a second one.
+[bootstrap.files."/etc/pam.d/greetd"]
+source = "./system/etc/pam.d/greetd"
+owner = "root"
+group = "root"
+mode = "0644"
+
+[bootstrap.files."/etc/pam.d/login"]
+source = "./system/etc/pam.d/login"
+owner = "root"
+group = "root"
+mode = "0644"
+
 # ---------------------------------------------------------------------------
 # System services
 # ---------------------------------------------------------------------------
@@ -146,6 +164,11 @@ enabled = true
 
 # keyring-unlock.service is a dotfile (~/.config/systemd/user/); mise only enables it.
 [bootstrap.services."keyring-unlock.service"]
+scope = "user"
+enabled = true
+
+# hindsight-token.service is a dotfile; it imports HINDSIGHT_API_TOKEN from fnox before the session starts.
+[bootstrap.services."hindsight-token.service"]
 scope = "user"
 enabled = true
 

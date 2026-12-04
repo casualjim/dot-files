@@ -96,6 +96,7 @@ you to the `tss` and `input` groups, and the TPM and Voxtype need them.
 | `codebase-memory-build` | Refuse active codegraph clients or workers, stop the idle native daemon, pull and build with the UI, then install. Restore a previously permanent daemon on success or failure. |
 | `codebase-memory-install` | First time only: `codebase-memory-mcp install -y --hooks` (builds first). |
 | `screensaver-install` | After desktop bootstrap: build `casualjim/omarchy-screensaver` branch `niri-screensaver` into `~/.local/bin`. Re-run to update. |
+| `age-plugin-tpm-v2` | Arch. Build `age-plugin-tpm` from Foxboron/age-plugin-tpm#52 (pinned commit) into `~/.local/bin`. The packaged 1.0.1 cannot decrypt what age 1.4.0 encrypts to the TPM key. Remove once a release supports `p256tagv2`. |
 
 ## Day to day
 
@@ -174,6 +175,13 @@ committing with jj. The tools are declared in `mise.toml`, so they are only acti
   resolved result).
 - **`airpods` Noctalia plugin** needs a patched librepods fork. The CachyOS package is upstream
   and is not enough, so it is not installed.
+- **ssh prefers ML-DSA host keys on Arch** (`/etc/ssh/ssh_config.d/10-pq.conf`). A host that offers an
+  ML-DSA key this client has not seen yet fails with "REMOTE HOST IDENTIFICATION HAS CHANGED", even though
+  its ed25519 key is still the one you trust. Connect once with
+  `ssh -o HostKeyAlgorithms=ssh-ed25519,ssh-mldsa44-ed25519 <host> true`: that verifies the known ed25519 key,
+  and `UpdateHostKeys` records the ML-DSA key (it skips types missing from `HostKeyAlgorithms`, so both are
+  listed). Later logins use ML-DSA. A plain login after the host's sshd is reloaded, before the drop-in lands,
+  does the same.
 
 ## Updating
 
@@ -330,6 +338,14 @@ often and carry API keys, so they are deliberately **not** in this repo. A new m
 config (not the history) from another machine. What is tracked is what goes on top: the install tasks
 (`hindsight-install`, `codebase-memory-install`), the hooks repo (`claude-code-config-sync`), and
 `~/.hindsight/coding-agent.json`. Session history is not carried over either; Hindsight is the shared memory.
+
+The Hindsight token is not in `coding-agent.json` (a token there would override the variable). The hooks read
+`HINDSIGHT_API_TOKEN`, filled from the fnox secret `HINDSIGHT_API_KEY` before any app starts, so desktop apps have it
+too: on Linux by `hindsight-token.service` (user systemd, before the graphical session), on macOS by the
+`hindsight-token` LaunchAgent (`launchctl setenv` at login, log in `~/Library/Logs/hindsight-token.log`). Other
+shells (ssh, headless) get it from `.zshrc`. After rotating the token, run
+`systemctl --user restart hindsight-token.service` on Linux or
+`launchctl kickstart -k gui/$(id -u)/dev.mise.hindsight-token` on macOS, then restart the agents.
 
 ## Tern
 

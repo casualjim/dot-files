@@ -56,20 +56,26 @@ adapters_folder = "/home/ivan/.config/noctalia/update-adapters"
 behavior_order = ["screensaver", "lock", "screen-off", "suspend"]
 pre_action_fade_seconds = 3.0
 
+# Jobs that hold `systemd-inhibit --what=idle` (e.g. omp's sleep prevention) keep the machine from suspending
+# but must not keep the screen unlocked and on; browser video (screensaver) and Caffeine still hold everything.
+# Needs the patched noctalia (~/github/noctalia-dev/noctalia, issue #4830).
 [idle.behavior.screensaver]
 action = "command"
 timeout = 120
 command = "systemctl --user start screensaver.service"
 resume_command = "systemctl --user stop screensaver.service"
+ignore_inhibitors = ["logind"]
 
 [idle.behavior.lock]
 action = "lock"
 timeout = 300
+ignore_inhibitors = ["logind"]
 
 [idle.behavior.screen-off]
 action = "screen_off"
 timeout = 900
 locked_timeout = 30
+ignore_inhibitors = ["logind"]
 
 [idle.behavior.suspend]
 action = "lock_and_suspend"

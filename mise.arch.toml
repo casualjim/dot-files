@@ -14,10 +14,24 @@ group = "root"
 mode = "0644"
 phase = "pre-packages"
 
-# pacman.conf has no drop-in directory, so include the file above from it.
+# Hold noctalia: /usr/bin/noctalia is a source build of the ignore_inhibitors branch (noctalia issue 4830) that
+# .config/noctalia/config.toml relies on. The package would replace it, and its upgrade fails on files the source
+# build installed. Delete this file and its Include once the option ships in a release. No-op where noctalia is absent.
+[bootstrap.files."/etc/pacman.d/hold.conf"]
+content = """
+[options]
+IgnorePkg = noctalia
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+phase = "pre-packages"
+
+# pacman.conf has no drop-in directory, so include the files above from it. An [options] section in an included
+# file still applies after the repo sections. A missing included file breaks every pacman command.
 [bootstrap.files."/etc/pacman.conf"]
 id = "smol-machines"
-block = "Include = /etc/pacman.d/smol-machines.conf\n"
+block = "Include = /etc/pacman.d/smol-machines.conf\nInclude = /etc/pacman.d/hold.conf\n"
 phase = "pre-packages"
 
 # mise checks installed packages (pacman -Q) before its own -Sy, even with --update, and that check fails
@@ -76,6 +90,8 @@ pre-packages = "test -f /var/lib/pacman/sync/smol-machines.db || sudo pacman -Sy
 "pacman:virglrenderer" = "latest"
 # Xvfb: virtual X server for headless GUI/browser runs.
 "pacman:xorg-server-xvfb" = "latest"
+"pacman:zip" = "latest"
+"pacman:unzip" = "latest"
 
 # polkit prompts: a YubiKey touch, then the password. mise.fprint.toml replaces this on a machine with a
 # fingerprint reader. (system-auth is Arch's PAM stack; Ubuntu's differs.)
@@ -84,3 +100,38 @@ source = "./system/headless/etc/pam.d/polkit-1"
 owner = "root"
 group = "root"
 mode = "0644"
+
+# ssh client: prefer the server's hybrid post-quantum ML-DSA host key; ed25519 and the rest stay as fallbacks.
+# Arch only: the name needs OpenSSH 10.6, and an older ssh (Ubuntu, macOS) refuses a config naming it.
+# Once HostKeyAlgorithms is set, ssh no longer prefers the key types it already knows for a host, so a host that
+# offers an ML-DSA key this client has not learned yet fails with "REMOTE HOST IDENTIFICATION HAS CHANGED".
+# Log in to each such host once before this file lands (UpdateHostKeys learns the new key), or see the README.
+[bootstrap.files."/etc/ssh/ssh_config.d/10-pq.conf"]
+content = "HostKeyAlgorithms ^ssh-mldsa44-ed25519\n"
+owner = "root"
+group = "root"
+mode = "0644"
+
+# The pacman age-plugin-tpm (1.0.1) cannot read the p256tagv2 stanzas that age 1.4.0 writes for age1tag1 recipients,
+# so fnox secrets encrypted since then fail with "No matching keys found" on the TPM key. This builds
+# Foxboron/age-plugin-tpm#52, which adds p256tagv2, pinned to the reviewed commit. ~/.local/bin comes before /usr/bin
+# on PATH, so it shadows the package. Delete this task and ~/.local/bin/age-plugin-tpm once a release reads p256tagv2.
+[tasks.age-plugin-tpm-v2]
+description = "Build age-plugin-tpm with p256tagv2 support (Foxboron/age-plugin-tpm#52) into ~/.local/bin"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+# The commit exists only on the PR, which the Go module proxy does not serve, so build from a clone.
+rev=e0a4714cc446448ca03f8a00f2d9f1568cf9ddf7
+src=$(mktemp -d)
+trap 'rm -rf "$src"' EXIT
+git -C "$src" init -q
+git -C "$src" fetch -q --depth 1 https://github.com/Foxboron/age-plugin-tpm "$rev"
+git -C "$src" checkout -q FETCH_HEAD
+cd "$src"
+# The PR's tests run against a simulated TPM: v1 and v2 stanzas, PIN handling, malformed stanzas.
+go test ./plugin/ -run 'TestP256TagV1AndV2Compat|TestEncryptionDecryption' -count=1
+go build -trimpath -o "$HOME/.local/bin/age-plugin-tpm" ./cmd/age-plugin-tpm
+bin=$(command -v age-plugin-tpm)
+[[ $bin == "$HOME/.local/bin/age-plugin-tpm" ]] || { echo "age-plugin-tpm resolves to $bin, not ~/.local/bin" >&2; exit 1; }
+'''

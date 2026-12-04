@@ -5,8 +5,8 @@
     "programs": true
   },
   "link_click": "Command",
+  "link_target": "Browser",
   "layout": "Studio",
-  "ui_font_size": 14,
   "font_family": "Monaspace Neon NF",
   "ui_font": "Mona Sans",
   "code_font": "Monaspace Neon Var",
@@ -17,7 +17,10 @@
   "surface_diffs": "Split",
   "surface_tab_width": 2,
   "surface_chat": "Spine",
-  "prompt_style": "catppuccin",
+  "prompt_style": "tokyonight",
+  "prompt_parts": {
+    "palette": "pastel"
+  },
   "prefs_width": 989,
   "file_tree": {
     "width": 357

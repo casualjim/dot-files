@@ -19,6 +19,19 @@ start_interval = 86400
 stdout_path = "~/Library/Logs/headroom-update.log"
 stderr_path = "~/Library/Logs/headroom-update.log"
 
+# The macOS counterpart of hindsight-token.service: puts HINDSIGHT_API_TOKEN from fnox into the launchd user session at
+# login, so apps started from the Dock or Spotlight (and the coding agents they run) inherit it, not only shells.
+# Apps already running keep their old environment. launchctl setenv takes the value as an argument, so it is visible
+# to `ps` while that one command runs; macOS has no way to pass it otherwise.
+[bootstrap.macos.launchd.agents.hindsight-token]
+program = "/bin/sh"
+args = ["-c", 'HINDSIGHT_API_TOKEN=$(fnox get --non-interactive --timeout 10s HINDSIGHT_API_KEY) && exec launchctl setenv HINDSIGHT_API_TOKEN "$HINDSIGHT_API_TOKEN"']
+run_at_load = true
+working_directory = "~"
+environment = { PATH = "{{ env.HOME }}/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" }
+stdout_path = "~/Library/Logs/hindsight-token.log"
+stderr_path = "~/Library/Logs/hindsight-token.log"
+
 [bootstrap.packages]
 # No macOS arm64 release for mise to install; Linux gets them from mise.
 "brew:btop" = "latest"

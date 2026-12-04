@@ -59,8 +59,8 @@ def main():
     for row in updates:
         print(f"{row['id']}: {row['from_version']} -> {row['to_version']}", flush=True)
 
-    def run(*args, check=True):
-        return subprocess.run(args, cwd=checker['ROOT'], check=check)
+    def run(*args, check=True, cwd=checker['ROOT']):
+        return subprocess.run(args, cwd=cwd, check=check)
 
     if groups.get('checkupdates') or groups.get('paru'):
         # The desktop keeps Cachy-Update's checks and prompts; a headless box has no cachy-update, so paru does both.
@@ -68,10 +68,11 @@ def main():
             run('arch-update')
         else:
             run('paru', '-Syu')
+    # Global mise commands run from HOME: inside the checkout, mise also writes its lock files into .config/mise/.
     if groups.get('mise self'):
-        run('mise', 'self-update')
+        run('mise', 'self-update', cwd=Path.home())
     if groups.get('mise global'):
-        run('mise', 'upgrade', '--global', *groups['mise global'])
+        run('mise', 'upgrade', '--global', *groups['mise global'], cwd=Path.home())
     if groups.get('container'):
         run('podman', 'auto-update')
     for source in groups.get('source', []):

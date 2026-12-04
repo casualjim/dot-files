@@ -124,23 +124,25 @@ settings_window_translucent = true
 builtin = "Catppuccin"
 mode = "dark"
 pure_black_dark = true
+source = "builtin"
 sync_color_scheme = false
+wallpaper_scheme = "m3-content"
 
     [theme.templates]
     builtin_ids = [ "gtk3", "gtk4", "kcolorscheme", "qt" ]
     community_ids = [ "discord" ]
 
 [wallpaper.default]
-path = "/home/ivan/Pictures/Wallpapers/1360197.jpeg"
+path = "/home/ivan/Pictures/Wallpapers/896653.jpg"
 
 [wallpaper.last]
-path = "/home/ivan/Pictures/Wallpapers/1360197.jpeg"
+path = "/home/ivan/Pictures/Wallpapers/896653.jpg"
 
 [wallpaper.monitors.DP-1]
-path = "/home/ivan/Pictures/Wallpapers/1360197.jpeg"
+path = "/home/ivan/Pictures/Wallpapers/896653.jpg"
 
 [wallpaper.monitors.DP-7]
-path = "/home/ivan/Pictures/Wallpapers/1360197.jpeg"
+path = "/home/ivan/Pictures/Wallpapers/896653.jpg"
 
 [wallpaper.monitors.DP-8]
 path = "/home/ivan/Pictures/Wallpapers/1360197.jpeg"

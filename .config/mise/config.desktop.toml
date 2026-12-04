@@ -41,6 +41,11 @@ MOZ_ENABLE_WAYLAND = "1"
 "~/.config/systemd/user/screensaver.service" = { mode = "copy" }
 "~/.config/systemd/user/keyring-unlock.service" = { mode = "copy" }
 "~/.local/bin/keyring-unlock" = { mode = "copy" }
+# The Hindsight hooks of every coding agent read HINDSIGHT_API_TOKEN; this puts it in the session from fnox.
+"~/.config/systemd/user/hindsight-token.service" = { mode = "copy" }
+# Shadows the packaged D-Bus activation file so a crashed daemon is restarted by keyring-unlock.service,
+# not replaced by a second daemon that never claims the control socket PAM unlocks through.
+"~/.local/share/dbus-1/services/org.freedesktop.secrets.service" = { content = "[D-BUS Service]\nName=org.freedesktop.secrets\nExec=/bin/false\nSystemdService=keyring-unlock.service\n" }
 # The YubiKey drill opens a terminal through niri, so it only exists where there is a desktop.
 "~/.config/systemd/user/yubikey-drill.service" = { mode = "copy" }
 "~/.config/systemd/user/yubikey-drill.timer" = { mode = "copy" }

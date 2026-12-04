@@ -20,4 +20,5 @@
 # mise writes these next to .config/mise/config.toml when run inside the checkout; each host keeps its own
 # lock in ~/.config/mise, so the repo never tracks them.
 .config/mise/mise.lock
+.config/mise/mise.*.lock
 .config/mise/locks/

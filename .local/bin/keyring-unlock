@@ -9,3 +9,6 @@ systemd-creds decrypt --name=keyring "$cred" - |
     /usr/bin/gnome-keyring-daemon --login --daemonize \
         --components=pkcs11,secrets \
         --control-directory="$XDG_RUNTIME_DIR/keyring"
+# --login only unlocks: the daemon serves nothing on D-Bus and quits after two minutes until --start initializes it.
+/usr/bin/gnome-keyring-daemon --start --components=pkcs11,secrets \
+    --control-directory="$XDG_RUNTIME_DIR/keyring"

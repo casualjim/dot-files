@@ -14,7 +14,9 @@ owner = "root"
 group = "root"
 mode = "0644"
 
-# Hardened sshd: public keys only, no RSA, post-quantum key exchange first, no forwarding, no root login.
+# Hardened sshd: public keys only, no RSA, post-quantum key exchange first (ML-KEM, then sntrup; classical fallbacks
+# kept for old clients), an ML-DSA host key beside ed25519, no forwarding, no root login. sshdgenkeys.service creates
+# missing host keys when sshd starts. Bootstrap does not reload sshd: `sudo systemctl reload sshd` after this file changes.
 [bootstrap.files."/etc/ssh/sshd_config"]
 source = "./system/etc/ssh/sshd_config"
 owner = "root"
