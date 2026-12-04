@@ -3,8 +3,9 @@ zsh-users/zsh-completions kind:fpath path:src
 ohmyzsh/ohmyzsh path:lib
 
 ohmyzsh/ohmyzsh path:plugins/git
-ohmyzsh/ohmyzsh path:plugins/archlinux
-ohmyzsh/ohmyzsh path:plugins/systemd
+ohmyzsh/ohmyzsh path:plugins/archlinux conditional:is_linux
+ohmyzsh/ohmyzsh path:plugins/systemd conditional:is_linux
+ohmyzsh/ohmyzsh path:plugins/macos conditional:is_macos
 ohmyzsh/ohmyzsh path:plugins/gh
 # https://github.com/mattmc3/antidote/issues/49
 ohmyzsh/ohmyzsh path:plugins/ripgrep kind:fpath

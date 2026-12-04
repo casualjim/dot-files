@@ -3,6 +3,9 @@
 # Inside Tern the prompt is Tern's, so powerlevel10k is not loaded: neither its instant prompt and config
 # here nor its plugin (see `conditional:outside_tern` in ~/.zsh_plugins.txt).
 outside_tern() { [[ -z ${TERN_EXE-} ]] }
+# Antidote `conditional:` predicates in ~/.zsh_plugins.txt for OS-only plugins.
+is_macos() { [[ $OSTYPE == darwin* ]] }
+is_linux() { [[ $OSTYPE == linux* ]] }
 
 if outside_tern; then
   # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
@@ -58,8 +61,8 @@ if [ "$OS" = 'Linux' ]; then
 fi
 if [ "$OS" = 'Darwin' ]; then
   export ZSH_CACHE_DIR="$HOME/Library/Caches/antidote"
-  # Homebrew provides mise itself, so this has to be on PATH before mise can activate.
-  export PATH="/etc/profiles/per-user/ivan/bin:/opt/homebrew/bin:$PATH"
+  # Homebrew provides antidote, so it has to be on PATH before the plugins load.
+  export PATH="/opt/homebrew/bin:$PATH"
   fpath+=("$ZSH_CACHE_DIR/completions")
 fi
 
@@ -95,16 +98,21 @@ gocpuprof() {
 }
 
 jwtdecode() {
-    if [ $# -eq 0 ]
-      then
-        jwt=$(wl-paste)
-      else
-        jwt=$1
-    fi
-    jq -R 'split(".") | .[1] | @base64d | fromjson' <<< "$jwt"
+  local jwt=$1
+  if [ $# -eq 0 ]; then
+    if is_macos; then jwt=$(pbpaste); else jwt=$(wl-paste); fi
+  fi
+  jq -R 'split(".") | .[1] | @base64d | fromjson' <<< "$jwt"
 }
 
 autoload -Uz compinit && compinit -i
+
+# Group completions under headers (the oh-my-zsh lib already sets menu select and the matcher).
+zstyle ':completion:*' verbose yes
+zstyle ':completion:*:descriptions' format '%B%d%b'
+zstyle ':completion:*:messages' format '%d'
+zstyle ':completion:*:warnings' format 'No matches for: %d'
+zstyle ':completion:*' group-name ''
 
 function y() {
   local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
@@ -149,7 +157,7 @@ unset LS_COLORS
 setopt nocorrectall
 
 unset ZSH_AUTOSUGGEST_STRATEGY
-source /home/ivan/github/casualjim/zage/src/shell_integration/zsh.zsh
+source "$HOME/github/casualjim/zage/src/shell_integration/zsh.zsh"
 
 export GPG_TTY=$(tty)
 

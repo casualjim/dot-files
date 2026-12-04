@@ -1,8 +1,8 @@
-# macOS-only global config (loaded via auto_env; Linux never sees this). Not tested yet.
+# macOS-only global config (loaded via auto_env; Linux never sees this).
 
 [dotfiles]
-# git has no per-OS conditional, so the macOS credential helper lives in a file that only this
-# config creates. ~/.config/git/config includes it, and a missing file is ignored on Linux.
-"~/.config/git/os.gitconfig" = { content = "[credential]\n\thelper = osxkeychain\n" }
-# TODO: add the Gitea credential helper for code.lotsa.ai here once the gitea-cli config
-# directory on macOS is known. It is not the Linux path (~/.config/gitea-cli).
+# git has no per-OS conditional, so the credential helpers live in a file that only this config
+# creates. ~/.gitconfig includes it, and a missing file is ignored on Linux.
+"~/.config/git/os.gitconfig" = { content = "[credential]\n\thelper = osxkeychain\n[credential \"https://code.lotsa.ai\"]\n\tuseHttpPath = true\n\thelper =\n\thelper = !gt auth git-credential --host https://code.lotsa.ai\n" }
+# macOS: no TPM to preset the passphrase from, so pinentry-mac asks (and can store it in the Keychain).
+"~/.gnupg/gpg-agent.conf" = { content = "pinentry-program /opt/homebrew/bin/pinentry-mac\nallow-loopback-pinentry\ndefault-cache-ttl 86400\nmax-cache-ttl 604800\n" }

@@ -1,8 +1,9 @@
-# Shared git config, tracked in the dotfiles repo. Git reads this first and ~/.gitconfig after it,
-# so ~/.gitconfig (untracked: name, email, signing key, whatever `git config --global` or gh writes)
-# can override anything here. Restored whole from the old repo; only the identity moved out.
+# Shared git config, tracked in the dotfiles repo and linked to ~/.gitconfig (the path every tool reads).
+# Per-OS credential helpers come from ~/.config/git/os.gitconfig, included at the end.
 
 [user]
+	name = Ivan Porto Carrero
+	email = ivan@flanders.co.nz
 	useConfigOnly = true
 [core]
 	excludesfile = $HOME/.gitignore_global

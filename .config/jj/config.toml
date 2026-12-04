@@ -1,5 +1,9 @@
 #:schema https://docs.jj-vcs.dev/latest/config-schema.json
 
+[user]
+name = "Ivan Porto Carrero"
+email = "ivan@flanders.co.nz"
+
 [ui]
 diff-formatter = "delta"
 

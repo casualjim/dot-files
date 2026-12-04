@@ -73,27 +73,6 @@ printf 'env = [%s]\n' "$(printf '"%s", ' $usage_env | sed 's/, $//')" > "$HOME/.
 cat "$HOME/.config/mise/miserc.local.toml"
 '''
 
-[tasks.jj-identity]
-description = "Set your jj name and email in ~/.config/jj/conf.d/10-user.toml (kept out of this public repo)"
-run = """
-mkdir -p "$HOME/.config/jj/conf.d"
-touch "$HOME/.config/jj/conf.d/10-user.toml"
-chmod 600 "$HOME/.config/jj/conf.d/10-user.toml"
-printf 'jj user name: '; read -r name
-printf 'jj user email: '; read -r email
-jj config set --file "$HOME/.config/jj/conf.d/10-user.toml" user.name "$name"
-jj config set --file "$HOME/.config/jj/conf.d/10-user.toml" user.email "$email"
-"""
-
-[tasks.git-identity]
-description = "Set your git name and email in ~/.gitconfig (kept out of this public repo)"
-run = """
-printf 'git user name: '; read -r name
-printf 'git user email: '; read -r email
-git config --global user.name "$name"
-git config --global user.email "$email"
-"""
-
 [tasks.helix-grammars]
 description = "Fetch and build Helix's tree-sitter grammars into ~/.config/helix/runtime (slow; needs a C compiler)"
 run = "hx --grammar fetch && hx --grammar build"

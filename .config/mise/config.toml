@@ -4,14 +4,11 @@ idiomatic_version_file_enable_tools = ["python", "bun", "pnpm"]
 python.uv_venv_auto = "create|source"
 env_shell_expand = true
 # npm.package_manager = "bun"
-# Set these too — mise's internal rust tool reads them BEFORE [env] is processed (#8943)
-# Redundancy is the workaround for the ordering bug
-#rust.cargo_home = "/home/ivan/.cargo"
-#rust.rustup_home = "/home/ivan/.rustup"
 color_theme = "catppuccin"
+experimental = true # [daemons] in project configs need it
 
 [settings.dotfiles]
-root = "/home/ivan/github/casualjim/dot-files"
+root = "{{env.HOME}}/github/casualjim/dot-files"
 
 [tools]
 cargo-binstall = "latest"
@@ -32,11 +29,10 @@ fnox = "latest"
 watchexec = "latest"
 ast-grep = "latest"
 fastfetch = "latest"
-"github:casualjim/arkham" = "latest"
 kubectl = "latest"
+helm = "latest"
 "github:cloudnative-pg/cloudnative-pg" = "latest"
 "github:longbridge/nsh" = "latest"
-"github:cantino/mcfly" = "latest"
 "github:casualjim/zage" = "latest"
 "github:casualjim/umber" = "latest"
 "github:casualjim/remark" = "latest"
@@ -57,9 +53,7 @@ ruff = "latest"
 "pipx:systemd-language-server" = { version = "latest", python = "3.13" } # lxml 5.4 has no wheel for 3.14 and fails to build
 tealdeer = { version = "latest", postinstall = "tldr --update" }
 delta = "latest"
-eza = "latest"
 fd = "latest"
-btop = "latest"
 ripgrep = "latest"
 fzf = "latest"
 jq = "latest"
@@ -79,7 +73,6 @@ bitwarden-secrets-manager = "latest"
 act = "latest"
 devcontainer-cli = "latest"
 duckdb = "latest"
-emsdk = "latest"
 "github:ferronweb/ferron" = "latest"
 flyctl = "latest"
 "aqua:fullstorydev/grpcui" = "latest"
@@ -92,7 +85,6 @@ k3d = "latest"
 kubelogin = "latest"
 "github:LadybugDB/ladybug" = "latest"
 "aqua:go-acme/lego" = "latest"
-"cargo:lspmux" = "latest"
 "aqua:nats-io/natscli" = "latest"
 restate = { version = "latest", os = ["linux", "macos"] }
 slsa-verifier = "latest"
@@ -104,6 +96,24 @@ git-lfs = "latest"
 # the option needs this tool in [tools]. Editor checks are routed in .config/helix/languages.toml.
 mr-boxington = "latest"
 
+# Moved from Homebrew on the Mac: mise installs anything it can, on every machine.
+aws-cli = "latest"
+ccache = "latest"
+dive = "latest"
+doctl = "latest"
+"pypi:git-filter-repo" = "latest"
+glow = "latest"
+just = "latest"
+ninja = "latest"
+sd = "latest"
+tokei = "latest"
+tree-sitter = "latest"
+websocat = "latest"
+"pypi:httpie" = "latest"
+"npm:json-schema-to-typescript" = "latest"
+"npm:@e2b/cli" = "latest"
+"github:casualjim/heimdall-sandbox" = "latest"
+
 [tools.rust]
 version = "stable"
 profile = "default"
@@ -111,12 +121,7 @@ components = "llvm-tools,rust-analyzer"
 mr_boxington = true
 targets = "x86_64-unknown-linux-gnu,x86_64-unknown-linux-musl,aarch64-unknown-linux-gnu,aarch64-apple-darwin,aarch64-apple-ios-sim,wasm32-unknown-unknown,wasm32-wasip2"
 
-# ~/.config/mise/config.toml — global
 [env]
-# Pin CARGO_HOME to a stable location OUTSIDE mise's data directory
-#CARGO_HOME = "{{ env.HOME }}/.cargo"
-#RUSTUP_HOME = "{{ env.HOME }}/.rustup"
-
 COLORTERM = "truecolor"
 LANG = "en_US.utf-8"
 CLICOLOR = "1"
@@ -156,16 +161,19 @@ humanlog = "humanlog --skip-unchanged=false --truncate=false"
 "~/.config/helix/config.toml" = {}
 "~/.config/helix/languages.toml" = {}
 "~/.config/helix/themes/catppuccin_mocha.toml" = {}
-"~/.config/git/config" = {}
+"~/.gitconfig" = {}
+"~/.config/git/config" = { mode = "absent" }
 "~/.config/jj/config.toml" = {}
+# The jj-identity task wrote this; identity now lives in ~/.config/jj/config.toml.
+"~/.config/jj/conf.d/10-user.toml" = { mode = "absent" }
 "~/.config/tern/settings.json" = { mode = "copy" }
-"~/.config/mise/config.desktop.toml" = {}
-"~/.config/mise/config.linux.toml" = {}
-"~/.config/mise/config.macos.toml" = {}
+# Only where their environment applies: bootstrap reads every mise config it deploys, whatever env is selected.
+"~/.config/mise/config.desktop.toml" = { variants = [{ profile = "desktop" }] }
+"~/.config/mise/config.linux.toml" = { variants = [{ os = "linux" }] }
+"~/.config/mise/config.macos.toml" = { variants = [{ os = "macos" }] }
 "~/.config/mise/miserc.toml" = {}
 "~/.hindsight/coding-agent.json" = {}
 "~/.gnupg/common.conf" = {}
-"~/.gnupg/gpg-agent.conf" = {}
 "~/.p10k.zsh" = {}
 "~/.zsh_plugins.txt" = {}
 "~/.zshrc" = {}

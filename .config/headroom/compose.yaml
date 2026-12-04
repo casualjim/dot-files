@@ -1,0 +1,19 @@
+# Headroom on macOS (OrbStack). Mirrors .config/containers/systemd/headroom.container on Linux:
+# loopback only, the container listens on 8787 and the host port is 8788.
+services:
+  headroom:
+    image: ghcr.io/headroomlabs-ai/headroom
+    container_name: headroom
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8788:8787"
+    environment:
+      HEADROOM_HOST: 0.0.0.0
+      HEADROOM_PORT: "8787"
+      # The host publishes this container port on loopback only.
+      HEADROOM_ALLOW_UNAUTHENTICATED_BIND: "1"
+      HEADROOM_TELEMETRY: "off"
+      HEADROOM_SAVINGS_PATH: /data/proxy_savings.json
+    volumes:
+      - ${HOME}/.headroom:/data
+    command: ["--host", "0.0.0.0", "--port", "8787", "--no-cache"]

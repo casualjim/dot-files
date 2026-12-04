@@ -1,5 +1,12 @@
 # Any Linux, headless or desktop (loaded automatically on Linux; macOS never sees it). Desktop-only things
 # are in config.desktop.toml.
+# No macOS arm64 release for these; the Mac gets eza, btop and mcfly from brew (mise.macos.toml).
+[tools]
+"aqua:eza-community/eza" = "latest"
+btop = "latest"
+"github:cantino/mcfly" = "latest"
+"github:casualjim/arkham" = "latest"
+
 [env]
 # Docker API clients (compose, testcontainers) talk to the rootless podman socket.
 DOCKER_HOST = "unix://{{env.XDG_RUNTIME_DIR}}/podman/podman.sock"
@@ -35,6 +42,8 @@ post-dotfiles = "systemctl --user daemon-reload"
 "~/.config/systemd/user/gpg-agent-pass.service" = { mode = "copy" }
 "~/.local/bin/gpg-agent-pass" = { mode = "copy" }
 # Linux-only git credential helper for the Gitea host, via the `gt` CLI (package gitea-cli).
-# It lives in os.gitconfig, which ~/.config/git/config includes. macOS gets its own version of
+# It lives in os.gitconfig, which ~/.gitconfig includes. macOS gets its own version of
 # that file from config.macos.toml.
 "~/.config/git/os.gitconfig" = { content = "[credential \"https://code.lotsa.ai\"]\n\tuseHttpPath = true\n\thelper =\n\thelper = !GITEA_CLI_CONFIG_DIR=$HOME/.config/gitea-cli /usr/bin/gt auth git-credential --host https://code.lotsa.ai\n" }
+# Linux: the passphrase is preset from the TPM-sealed credential (gpg-agent-pass).
+"~/.gnupg/gpg-agent.conf" = {}

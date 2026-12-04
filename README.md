@@ -21,8 +21,9 @@ Nothing secret lives here. See [Secrets](#secrets).
 | `mise.fprint.toml` | A machine with a fingerprint reader: the PAM file that tries it first. |
 | `mise.luks.toml` | Opt-in, for a LUKS root booted by Limine: the systemd initramfs drop-in for FIDO2 unlock, `rebuild-initramfs` and `enroll-fido2`. A machine that already boots the way it should leaves it out. |
 | `mise.headless.toml` | Opt-in, for a machine without a desktop reached remotely: the `tern-remote` user service and the `linger` task. |
+| `mise.macos.toml` | macOS (loaded automatically): Homebrew formulae and casks. A tool mise can install lives in mise `[tools]` instead; brew keeps libraries, apps, fonts and CLIs without a mise build. `mise bootstrap packages prune --manager brew` removes anything undeclared. |
 | `.config/mise/config.toml` | The **global** mise config shared by every OS: `[tools]`, `[env]`, and the `[dotfiles]` table that maps files here to `~`. |
-| `.config/mise/config.linux.toml`, `config.desktop.toml`, `config.headless.toml`, `config.macos.toml` | The same split for the global config: Linux-wide, desktop-only (niri, AppImages, nirinit), headless-only (the `tern-remote` unit), macOS-only. |
+| `.config/mise/config.linux.toml`, `config.desktop.toml`, `config.headless.toml`, `config.macos.toml` | Linux-wide, desktop-only AppImages, headless-only `tern-remote`, macOS-only (git credential helpers, pinentry-mac gpg-agent). `config.toml` deploys each only where its OS or environment applies, because bootstrap reads every mise config it deploys whatever environment is selected. |
 | `.config/mise/miserc.toml` | Turns on `auto_env` so the per-OS files load. `arch`, `ubuntu`, `desktop`, `headless`, `fprint` and `luks` cannot be detected, so you choose them per machine (below). |
 | `.config/` and `.local/` | Dotfiles, symlinked or copied into `~` by `mise dot apply`. |
 | `.zshrc`, `.zsh_plugins.txt`, `.p10k.zsh` | Shell (zsh, antidote, powerlevel10k). The same files are used on macOS. |
@@ -53,27 +54,29 @@ an existing regular file; remove the old one (or pass `--force`).
 On Linux, its post-dotfiles hook reloads user systemd units so new Quadlets are generated before bootstrap
 inspects their services. Run `mise dot apply` again after adding a Quadlet or changing a user unit.
 
+On macOS, skip `set-env`: the `macos` environment loads by itself. Homebrew must already be installed,
+because it provides mise, antidote and pinentry-mac.
+
 Then the steps that need you present, in this order. **Log out and back in first**: bootstrap adds
 you to the `tss` and `input` groups, and the TPM and Voxtype need them.
 
-1. `mise run git-identity` and `mise run jj-identity`: your name and email, kept out of this public repo.
-2. `mise run seal-keyring`: seal the login keyring password to this TPM. Needs the keyring password.
-3. **GPG.** Copy `~/.gnupg` from a machine that has your keys, remove the lock files and sockets
+1. `mise run seal-keyring`: seal the login keyring password to the TPM. Needs the keyring password.
+2. **GPG.** Copy `~/.gnupg` from a machine with the keys, remove the lock files and sockets
    that came with it (see [GPG and gopass](#gpg-and-gopass)), then `mise run seal-gpg`.
-4. **YubiKeys.** `mise run register-u2f` (touch each key in turn; any one registered key then
+3. **YubiKeys.** `mise run register-u2f` (touch each key in turn; any one registered key then
    satisfies a polkit prompt). `yubikey-drill` runs the monthly check by hand; do it once now.
-5. **fnox.** `~/.config/fnox/config.toml` is not in this repo; restore it from another machine.
+4. **fnox.** `~/.config/fnox/config.toml` is not in the repo; restore it from another machine.
    Then create this machine's TPM key (`age-plugin-tpm --generate -o ~/.config/fnox/tpm.txt`),
    add its recipient to the config, and run `fnox reencrypt -p age` **on a machine that can already
    decrypt**. Recreate `~/.config/fnox/yubikey.txt` from the YubiKey's identity
    (`age-plugin-yubikey --identity`, add `--serial N` if several are plugged in). See
    [fnox keys](#fnox-keys-age-hardware-backed).
-6. `mise run resolv-stub` and `mise run tailscale-up`: Tailscale MagicDNS and joining the tailnet.
-7. `mise run voxtype-parakeet`: Right Ctrl push-to-talk, the Parakeet Ultra model, and the user service.
+5. `mise run resolv-stub` and `mise run tailscale-up`: Tailscale MagicDNS and joining the tailnet.
+6. `mise run voxtype-parakeet`: Right Ctrl push-to-talk, the Parakeet Ultra model, and the user service.
    That is what is in use now. `voxtype-setup` is the Qwen3-ASR alternative (the last one you run wins).
    `voxtype-gpu` is an optional Vulkan backend.
-8. By hand: log in to Dropbox (the tray icon needs `libayatana-appindicator`, already installed).
-9. Only with `luks`: `enroll-fido2` (a LUKS keyslot; **verify the flags first**, TODO in the task), then
+7. By hand: log in to Dropbox (the tray icon needs `libayatana-appindicator`, already installed).
+8. Only with `luks`: `enroll-fido2` (a LUKS keyslot; **verify the flags first**, TODO in the task), then
    `rebuild-initramfs` after touching the mkinitcpio drop-in.
 
 `mise tasks` lists every task. The ones not in the sequence above:
@@ -315,6 +318,10 @@ Besides the desktop pieces, user services are declared in `mise.linux.toml`:
 - `tern-remote.service` (headless only) serves Tern's remote sessions. `tern remote install --user` wrote it; the
   repo keeps a copy. Run `mise run linger` once so it and headroom start at boot without a login.
 
+On macOS, headroom runs in OrbStack as the Compose project `.config/headroom/compose.yaml`, declared as
+`[bootstrap.compose.headroom]` in `mise.macos.toml`: the same image on `127.0.0.1:8788`, state in `~/.headroom`.
+`mise bootstrap` starts it and pulls a newer image each run.
+
 ## Coding-agent config is not tracked
 
 The settings of Claude Code, Codex, pi and omp (`~/.claude`, `~/.codex`, `~/.pi`, `~/.omp`) change too
@@ -335,8 +342,6 @@ is tracked here, as a copy that `dotfiles-sync-back` keeps current (see below).
 
 - The fnox secrets are readable by any process running as you. A lease-style system (fnox has
   `lease`) would limit that.
-- `enroll-fido2` has unverified flags. The macOS Gitea credential helper is a TODO in
-  `config.macos.toml`.
+- `enroll-fido2` has unverified flags.
 - Zed settings and the btop themes are not captured.
-- Only Arch and CachyOS have package lists (`mise.arch.toml`, `mise.desktop.toml`). macOS (brew) and
-  Ubuntu (apt) still need theirs, as `mise.macos.toml` and `mise.ubuntu.toml`.
+- Ubuntu (apt) still needs its package list, as `mise.ubuntu.toml`.

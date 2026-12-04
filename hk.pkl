@@ -52,8 +52,8 @@ local linters = new Mapping<String, Step> {
 
   // App configs that ship their own validator.
   ["git-config"] {
-    glob = List(".config/git/config")
-    check = "git config --file .config/git/config --list > /dev/null"
+    glob = List(".gitconfig")
+    check = "git config --file .gitconfig --list > /dev/null"
   }
   ["ghostty"] {
     glob = List(".config/ghostty/config")
