@@ -51,8 +51,9 @@ ruff = "latest"
 "npm:dockerfile-language-server-nodejs" = "latest"
 "npm:@informalsystems/quint-language-server" = "latest"
 "go:github.com/isaacphi/mcp-language-server" = "latest"
-# The one Python tool: there is no other systemd language server. Pinned to Python 3.13 so uv uses prebuilt lxml wheels.
-"pipx:systemd-language-server" = { version = "latest", python = "3.13" } # lxml 5.4 has no wheel for 3.14 and fails to build
+# Python tools pin a private CPython: no global python is set, so without it uv's lock resolution picks the bare mise shim and fails.
+# 3.13 because systemd-language-server's lxml 5.4 has no 3.14 wheel and fails to build; the others share that runtime.
+"pipx:systemd-language-server" = { version = "latest", python = "3.13" }
 tealdeer = { version = "latest", postinstall = "tldr --update" }
 delta = "latest"
 fd = "latest"
@@ -104,7 +105,7 @@ aws-cli = "latest"
 ccache = "latest"
 dive = "latest"
 doctl = "latest"
-"pypi:git-filter-repo" = "latest"
+"pypi:git-filter-repo" = { version = "latest", python = "3.13" }
 glow = "latest"
 just = "latest"
 ninja = "latest"
@@ -112,7 +113,6 @@ sd = "latest"
 tokei = "latest"
 tree-sitter = "latest"
 websocat = "latest"
-"pypi:httpie" = "latest"
 "npm:json-schema-to-typescript" = "latest"
 "npm:@e2b/cli" = "latest"
 "github:casualjim/heimdall-sandbox" = "latest"
