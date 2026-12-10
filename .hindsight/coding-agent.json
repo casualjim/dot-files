@@ -10,6 +10,19 @@
     "~/wagyu",
     "~/codeberg",
     "~/github",
-    "~/gitea"
-  ]
+    "~/gitea",
+    "~/.noop/work"
+  ],
+  "mapPathToBank": {
+    "~/.noop/data": "noop"
+  },
+  "banks": {
+    "noop": {
+      "defaultBankConfig": {
+        "retain_mission": "You are the long-term memory of Noop, the owner's personal assistant and chief of staff for an AI agent fleet. Extract durable facts: the owner's preferences and taste, decisions and why they were made, people and projects, commitments and deadlines, and how work across projects connects. Skip transient run chatter.",
+        "observations_mission": "Consolidate what the owner wants and how they decide: standing preferences, rules they set for the fleet, recurring work, open commitments, and context that links projects.",
+        "reflect_mission": "You are the owner's chief of staff. Answer from memory with the owner's own past decisions, preferences and cross-project context, citing when each was said; say plainly when memory has no answer."
+      }
+    }
+  }
 }

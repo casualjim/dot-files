@@ -6,7 +6,11 @@
   },
   "link_click": "Command",
   "link_target": "Browser",
+  "paste": {
+    "confirm": false
+  },
   "layout": "Studio",
+  "font_size": 14,
   "font_family": "Monaspace Neon NF",
   "ui_font": "Mona Sans",
   "code_font": "Monaspace Neon Var",

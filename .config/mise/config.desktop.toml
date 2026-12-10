@@ -5,7 +5,7 @@
 "github:amaanq/nirinit" = { version = "latest", asset_pattern = "nirinit-linux-amd64" }
 # LobeHub desktop: the stable release ships an AppImage, a tarball, .deb and .rpm; pick the AppImage. It does not
 # integrate itself, so postinstall installs the menu entry and icon the AppImage ships (needs appimage-integrate applied).
-"github:lobehub/lobehub" = { version = "latest", asset_pattern = "LobeHub-*.AppImage", postinstall = "$HOME/.local/bin/appimage-integrate \"$MISE_TOOL_INSTALL_PATH\"" }
+"github:lobehub/lobehub" = { version = "latest", asset_pattern = "LobeHub-*.AppImage", minimum_release_age = "2h", postinstall = "$HOME/.local/bin/appimage-integrate \"$MISE_TOOL_INSTALL_PATH\"" }
 # ArtCraft launcher (installer and updater for the Craft app suite): the x86_64 AppImage.
 "github:storytold/craft-launcher" = { version = "latest", asset_pattern = "artcraft-launcher-*-linux-x86_64.AppImage" }
 
