@@ -10,7 +10,7 @@ WorkingDirectory=%h
 # ~/.local/bin first: its age-plugin-tpm (`mise run age-plugin-tpm-v2`) reads the p256tagv2 stanzas age 1.4.0 writes.
 Environment=PATH=%h/.local/bin:%h/.local/share/mise/shims:/usr/bin
 # import-environment reads the value from this process's environment, so the token never appears in a command line.
-ExecStart=/bin/sh -c 'HINDSIGHT_API_TOKEN=$$(fnox get --non-interactive --timeout 10s HINDSIGHT_API_KEY) && export HINDSIGHT_API_TOKEN && exec systemctl --user import-environment HINDSIGHT_API_TOKEN'
+ExecStart=/bin/sh -c 'HINDSIGHT_API_TOKEN=$$(fnox get --non-interactive HINDSIGHT_API_KEY) && export HINDSIGHT_API_TOKEN && exec systemctl --user import-environment HINDSIGHT_API_TOKEN'
 ExecStop=systemctl --user unset-environment HINDSIGHT_API_TOKEN
 
 [Install]

@@ -15,6 +15,11 @@
 "pacman:libvncserver" = "latest"
 "pacman:spice-gtk" = "latest"
 "pacman:virt-viewer" = "latest"
+# File manager (Mod+E) and Windows shares: gvfs-smb opens smb://host/share in Nautilus (passwords go to the login
+# keyring), gvfs-wsdd lists Windows machines under Other Locations (they no longer answer NetBIOS browsing).
+"pacman:nautilus" = "latest"
+"pacman:gvfs-smb" = "latest"
+"pacman:gvfs-wsdd" = "latest"
 "pacman:bitwarden" = "latest"
 "pacman:greetd" = "latest"
 "pacman:greetd-tuigreet" = "latest"

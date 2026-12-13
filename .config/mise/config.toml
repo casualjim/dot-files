@@ -121,6 +121,8 @@ codex = "latest"
 agy = "latest"
 claude = "latest"
 herdr = "latest"
+"github:matthewyjiang/rho" = "latest"
+"github:matthewyjiang/rho-ui" = "latest"
 
 [tools.rust]
 version = "stable"
@@ -168,6 +170,9 @@ humanlog = "humanlog --skip-unchanged=false --truncate=false"
 "~/.config/bat/themes/Catppuccin-mocha.tmTheme" = {}
 "~/.config/btop/btop.conf" = { mode = "copy" }
 "~/.config/ghostty/config" = {}
+# The theme names in the ghostty config are these files, not Ghostty's built-in "Catppuccin Mocha"/"Catppuccin Latte".
+"~/.config/ghostty/themes/catppuccin-latte" = {}
+"~/.config/ghostty/themes/catppuccin-mocha" = {}
 "~/.config/helix/config.toml" = {}
 "~/.config/helix/languages.toml" = {}
 "~/.config/helix/themes/catppuccin_mocha.toml" = {}

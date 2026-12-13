@@ -25,7 +25,7 @@ stderr_path = "~/Library/Logs/headroom-update.log"
 # to `ps` while that one command runs; macOS has no way to pass it otherwise.
 [bootstrap.macos.launchd.agents.hindsight-token]
 program = "/bin/sh"
-args = ["-c", 'HINDSIGHT_API_TOKEN=$(fnox get --non-interactive --timeout 10s HINDSIGHT_API_KEY) && exec launchctl setenv HINDSIGHT_API_TOKEN "$HINDSIGHT_API_TOKEN"']
+args = ["-c", 'HINDSIGHT_API_TOKEN=$(fnox get --non-interactive HINDSIGHT_API_KEY) && exec launchctl setenv HINDSIGHT_API_TOKEN "$HINDSIGHT_API_TOKEN"']
 run_at_load = true
 working_directory = "~"
 environment = { PATH = "{{ env.HOME }}/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" }

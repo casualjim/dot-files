@@ -1,6 +1,6 @@
 {
   "theme": "System",
-  "theme_dark": "dark-catppuccin",
+  "theme_dark": "catppuccin",
   "cursor": {
     "programs": true
   },
@@ -9,7 +9,7 @@
   "paste": {
     "confirm": false
   },
-  "layout": "Studio",
+  "layout": "Rail",
   "font_size": 14,
   "font_family": "Monaspace Neon NF",
   "ui_font": "Mona Sans",
@@ -27,13 +27,12 @@
   },
   "prefs_width": 989,
   "file_tree": {
-    "width": 357
+    "width": 302
   },
   "git": {
     "external_editor": "zed --wait",
     "diff_split": true,
-    "diff_file_view": true,
-    "path_tree": true
+    "diff_file_view": true
   },
   "agents": {
     "auto_acp": true,
