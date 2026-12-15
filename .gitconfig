@@ -87,7 +87,7 @@
 
 [delta]
 	# syntax-theme = Visual Studio Dark+
-	syntax-theme = Catppuccin-mocha
+	syntax-theme = Catppuccin Mocha
 	# features = decorations
 	# features = diff-so-fancy
 

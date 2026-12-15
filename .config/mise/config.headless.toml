@@ -1,4 +1,4 @@
-# A machine without a desktop (select it with `mise run set-env arch headless`; see the root mise.toml).
+# A machine without a desktop (select it with `-E arch,headless`; see mise.unix.toml).
 [dotfiles]
 # Written by `tern remote install --user`; a copy so `systemctl --user disable` cannot delete the link.
 "~/.config/systemd/user/tern-remote.service" = { mode = "copy" }

@@ -1,4 +1,4 @@
-# A machine with a desktop (select it with `mise run set-env arch desktop`; see the root mise.toml).
+# A machine with a desktop (select it with `-E arch,desktop`; see mise.unix.toml).
 # Global tools and dotfiles that only make sense with a graphical session.
 [tools]
 # Saves the niri window layout every 5 minutes and restores it at login (nirinit.service, below).

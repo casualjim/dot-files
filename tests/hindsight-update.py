@@ -7,7 +7,7 @@ import tempfile
 import tomllib
 
 root = Path(__file__).resolve().parents[1]
-tasks = tomllib.loads((root / 'mise.toml').read_text())['tasks']
+tasks = tomllib.loads((root / 'mise.unix.toml').read_text())['tasks']
 patcher = Path(os.environ.get('PI_MIMIR_ROOT', Path.home() / 'github/casualjim/pi-mimir')) / 'packages/pi-hindsight/patch-dist.mjs'
 patch = patcher.read_text()
 mise = shutil.which('mise')

@@ -65,13 +65,6 @@ enabled = true
 scope = "user"
 enabled = true
 
-# zage ships its own unit (`zage service install` writes zage.socket and zage.service),
-# so mise only keeps the state. Run `mise run zage-install` once before the first apply.
-[bootstrap.services."zage.socket"]
-scope = "user"
-state = "running"
-enabled = true
-
 [tasks.seal-gpg]
 description = "Seal your GPG passphrase to this machine's TPM so gpg-agent is unlocked at login (re-run after changing it)"
 run = """

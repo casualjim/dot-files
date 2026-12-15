@@ -1,0 +1,22 @@
+# Shared tool defaults. Platform overlays can override these in the checkout and at home.
+[tools]
+ast-grep = "latest"
+bun = "latest"
+delta = "latest"
+fd = "latest"
+fzf = "latest"
+gh = "latest"
+go = "latest"
+helix = "latest"
+jj = "latest"
+jq = "latest"
+just = "latest"
+ninja = "latest"
+node = "lts"
+pnpm = "latest" # registry default is aqua:pnpm/pnpm; no Corepack needed
+ripgrep = "latest"
+ruff = "latest"
+sops = "latest"
+"github:casualjim/umber" = "latest"
+uv = "latest"
+zig = "latest"

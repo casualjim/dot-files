@@ -8,132 +8,11 @@ color_theme = "catppuccin"
 experimental = true # [daemons] in project configs need it
 
 [settings.dotfiles]
-root = "{{env.HOME}}/github/casualjim/dot-files"
-
-[tools]
-cargo-binstall = "latest"
-cargo-dist = "latest"
-"cargo:cargo-release" = "latest"
-"cargo:cargo-zigbuild" = "latest"
-"cargo:grc-rs" = "latest"
-"aqua:nextest-rs/nextest/cargo-nextest" = "latest"
-go = "latest"
-gup = "latest"
-node = "lts"
-bun = "latest"
-pnpm = "latest" # registry default is aqua:pnpm/pnpm; no Corepack needed
-sops = "latest"
-zig = "latest"
-"github:rtk-ai/rtk" = "latest"
-fnox = "latest"
-# shortcut: pinned because the v2.9.0 GitHub release was published with no binaries, so "latest" cannot install.
-# Back to "latest" once https://github.com/watchexec/watchexec/releases/tag/v2.9.0 (or a later release) has assets.
-watchexec = "2.8"
-ast-grep = "latest"
-fastfetch = "latest"
-kubectl = "latest"
-helm = "latest"
-"github:cloudnative-pg/cloudnative-pg" = "latest"
-"github:casualjim/zage" = "latest"
-"github:casualjim/umber" = "latest"
-"github:casualjim/remark" = "latest"
-# age, age-keygen and the compatibility plugins (age-plugin-tag etc.) from the release tarball.
-# The aqua entry only exposes age and age-keygen, and fnox needs age-plugin-tag for age1tag1 recipients.
-"github:FiloSottile/age" = "latest"
-# Language servers named in .config/helix/languages.toml (remark and taplo are above; rust-analyzer comes with rust;
-# TypeScript is served by `tsc --lsp` from npm:typescript 7).
-"npm:typescript" = "latest" # 7.x: the native compiler, whose `tsc --lsp` is Helix's TypeScript server
-"npm:bash-language-server" = "latest"
-"npm:pyright" = "latest"
-"go:golang.org/x/tools/gopls" = "latest"
-"github:washanhanzi/cargo-appraiser" = "latest"
-ruff = "latest"
-"npm:@tailwindcss/language-server" = "latest"
-"npm:dockerfile-language-server-nodejs" = "latest"
-"npm:@informalsystems/quint-language-server" = "latest"
-"go:github.com/isaacphi/mcp-language-server" = "latest"
-# Python tools pin a private CPython: no global python is set, so without it uv's lock resolution picks the bare mise shim and fails.
-# 3.13 because systemd-language-server's lxml 5.4 has no 3.14 wheel and fails to build; the others share that runtime.
-"pipx:systemd-language-server" = { version = "latest", python = "3.13" }
-tealdeer = { version = "latest", postinstall = "tldr --update" }
-delta = "latest"
-fd = "latest"
-ripgrep = "latest"
-fzf = "latest"
-jq = "latest"
-gdu = "latest"
-duf = "latest"
-helix = "latest"
-yazi = "latest"
-uv = "latest"
-curlie = "latest"
-bat = "latest"
-worktrunk = "latest"
-# The aqua bitwarden entry expects bw-linux-<ver>.zip; releases now ship bw-oss-linux/bw-bit-linux, so use the npm package.
-"npm:@bitwarden/cli" = "latest"
-bitwarden-secrets-manager = "latest"
-
-# Dev tools carried over from the previous machine's `paru -Qm`.
-act = "latest"
-devcontainer-cli = "latest"
-duckdb = "latest"
-"github:ferronweb/ferron" = "latest"
-flyctl = "latest"
-"aqua:fullstorydev/grpcui" = "latest"
-grpcurl = "latest"
-hcloud = "latest"
-"github:apricote/hcloud-upload-image" = "latest"
-jj = "latest"
-jjui = "latest"
-k3d = "latest"
-kubelogin = "latest"
-"github:LadybugDB/ladybug" = "latest"
-"aqua:go-acme/lego" = "latest"
-"aqua:nats-io/natscli" = "latest"
-restate = { version = "latest", os = ["linux", "macos"] }
-slsa-verifier = "latest"
-gh = "latest"
-difftastic = "latest"
-"github:casualjim/fmp-rs" = "latest"
-git-lfs = "latest"
-# Mr Boxington (mbx): shared Cargo compile cache. `mr_boxington = true` on [tools.rust] makes mise run cargo through it;
-# the option needs this tool in [tools]. Editor checks are routed in .config/helix/languages.toml.
-mr-boxington = "latest"
-pi = "latest"
-
-# Moved from Homebrew on the Mac: mise installs anything it can, on every machine.
-aws-cli = "latest"
-ccache = "latest"
-dive = "latest"
-doctl = "latest"
-"pypi:git-filter-repo" = { version = "latest", python = "3.13" }
-glow = "latest"
-just = "latest"
-ninja = "latest"
-sd = "latest"
-tokei = "latest"
-tree-sitter = "latest"
-websocat = "latest"
-"npm:json-schema-to-typescript" = "latest"
-"npm:@e2b/cli" = "latest"
-"github:casualjim/heimdall-sandbox" = "latest"
-codex = "latest"
-agy = "latest"
-claude = "latest"
-herdr = "latest"
-"github:matthewyjiang/rho" = "latest"
-"github:matthewyjiang/rho-ui" = "latest"
-
-[tools.rust]
-version = "stable"
-profile = "default"
-components = "llvm-tools,rust-analyzer"
-mr_boxington = true
-targets = "x86_64-unknown-linux-gnu,x86_64-unknown-linux-musl,aarch64-unknown-linux-gnu,aarch64-apple-darwin,aarch64-apple-ios-sim,wasm32-unknown-unknown,wasm32-wasip2"
+# Follow the global config symlink back to the checkout; this also works when mise loads it directly.
+root = "{{ config_source | canonicalize | dirname | dirname | dirname }}"
 
 [env]
 COLORTERM = "truecolor"
-LANG = "en_US.utf-8"
 CLICOLOR = "1"
 EDITOR = "hx"
 VISUAL = "hx"
@@ -144,51 +23,37 @@ GCC_COLORS = "error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01
 MAVEN_OPTS = "-Xms512m -Xmx1g -XX:MaxPermSize=384m -Xss4m -XX:ReservedCodeCacheSize=128m"
 GITHUB_USER = "casualjim"
 OPENSPEC_TELEMETRY = "0"
-ZAGE_SUGGEST_TIMEOUT = "2s"
-ZAGE_ALIAS_FILE = "{{env.HOME}}/.config/zage/aliases"
-MANPAGER = "sh -c 'col -bx | bat -l man -p'"
-MANROFFOPT = "-c"
 BIFROST_BASE_URL = "https://aigateway.hel.hz.lotsa.ai/v1"
 # aws-lc-sys builds its bundled AWS-LC instead of linking a system copy.
 AWS_LC_SYS_USE_SYSTEM = "0"
 
-# Interactive aliases, set when mise is activated (the oh-my-zsh mise plugin does that).
-# The eza aliases are not here: the oh-my-zsh eza plugin loads after mise and would override
-# them, so they live in ~/.zshrc after the plugins.
-[shell_alias]
-du = "gdu -n"
-df = "duf"
-cat = "umber"
-ping = "prettyping --nolegend"
-humanlog = "humanlog --skip-unchanged=false --truncate=false"
-
 [dotfiles]
-"~/.config/bat/config" = { content = "--theme=\"Catppuccin-mocha\"\n" }
-"~/.config/bat/themes/Catppuccin-frappe.tmTheme" = {}
-"~/.config/bat/themes/Catppuccin-latte.tmTheme" = {}
-"~/.config/bat/themes/Catppuccin-macchiato.tmTheme" = {}
-"~/.config/bat/themes/Catppuccin-mocha.tmTheme" = {}
-"~/.config/btop/btop.conf" = { mode = "copy" }
-"~/.config/ghostty/config" = {}
-# The theme names in the ghostty config are these files, not Ghostty's built-in "Catppuccin Mocha"/"Catppuccin Latte".
-"~/.config/ghostty/themes/catppuccin-latte" = {}
-"~/.config/ghostty/themes/catppuccin-mocha" = {}
-"~/.config/helix/config.toml" = {}
-"~/.config/helix/languages.toml" = {}
-"~/.config/helix/themes/catppuccin_mocha.toml" = {}
-"~/.gitconfig" = {}
-"~/.config/git/config" = { mode = "absent" }
-"~/.config/jj/config.toml" = {}
+".config/powershell/profile.ps1" = { mode = "copy", variants = [
+  { os = "windows", target = "{{ env.APPDATA }}/dot-files/profile.ps1" },
+] }
+"~/.config/btop/btop.conf" = { mode = "copy", variants = [{ os = "unix" }] }
+"~/.config/ghostty/config" = { variants = [{ os = "unix" }] }
+# These names refer to the tracked themes, not Ghostty's built-in Catppuccin themes.
+"~/.config/ghostty/themes/catppuccin-latte" = { variants = [{ os = "unix" }] }
+"~/.config/ghostty/themes/catppuccin-mocha" = { variants = [{ os = "unix" }] }
+"~/.config/helix/config.toml" = { variants = [{ os = "unix" }] }
+"~/.config/helix/languages.toml" = { variants = [{ os = "unix" }] }
+"~/.config/helix/themes/catppuccin_mocha.toml" = { variants = [{ os = "unix" }] }
+"~/.gitconfig" = { variants = [{ os = "unix" }] }
+"~/.config/git/config" = { mode = "absent", variants = [{ os = "unix" }] }
+"~/.config/jj/config.toml" = { variants = [{ os = "unix" }] }
 # The jj-identity task wrote this; identity now lives in ~/.config/jj/config.toml.
-"~/.config/jj/conf.d/10-user.toml" = { mode = "absent" }
-"~/.config/tern/settings.json" = { mode = "copy" }
+"~/.config/jj/conf.d/10-user.toml" = { mode = "absent", variants = [{ os = "unix" }] }
+"~/.config/tern/settings.json" = { mode = "copy", variants = [{ os = "unix" }] }
+"~/.config/mise/conf.d/dot-files-tools.toml" = { variants = [{ os = "unix" }] }
 # Only where their environment applies: bootstrap reads every mise config it deploys, whatever env is selected.
-"~/.config/mise/config.desktop.toml" = { variants = [{ profile = "desktop" }] }
+"~/.config/mise/config.unix.toml" = { variants = [{ os = "unix" }] }
+"~/.config/mise/config.desktop.toml" = { variants = [{ os = "linux", profile = "desktop" }] }
 "~/.config/mise/config.linux.toml" = { variants = [{ os = "linux" }] }
 "~/.config/mise/config.macos.toml" = { variants = [{ os = "macos" }] }
-"~/.config/mise/miserc.toml" = {}
-"~/.hindsight/coding-agent.json" = {}
-"~/.gnupg/common.conf" = {}
-"~/.p10k.zsh" = {}
-"~/.zsh_plugins.txt" = {}
-"~/.zshrc" = {}
+"~/.config/mise/miserc.toml" = { variants = [{ os = "unix" }] }
+"~/.hindsight/coding-agent.json" = { variants = [{ os = "unix" }] }
+"~/.gnupg/common.conf" = { variants = [{ os = "unix" }] }
+"~/.p10k.zsh" = { variants = [{ os = "unix" }] }
+"~/.zsh_plugins.txt" = { variants = [{ os = "unix" }] }
+"~/.zshrc" = { variants = [{ os = "unix" }] }

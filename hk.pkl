@@ -38,9 +38,9 @@ local linters = new Mapping<String, Step> {
   // Markdown.
   ["rumdl"] = Builtins.rumdl
 
-  // XML: fontconfig files use .conf and the bat themes are .tmTheme plists.
+  // XML: fontconfig files use .conf.
   ["xmllint"] = (Builtins.xmllint) {
-    glob = List("**/*.xml", "**/*.tmTheme", ".config/fontconfig/fonts.conf", ".config/fontconfig/conf.d/*.conf")
+    glob = List("**/*.xml", ".config/fontconfig/fonts.conf", ".config/fontconfig/conf.d/*.conf")
   }
 
   // KDL: niri validates its own config, includes and all.

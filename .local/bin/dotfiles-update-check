@@ -241,19 +241,6 @@ def helix_grammars():
     return []
 
 
-def bat_cache():
-    config = Path(os.environ.get('BAT_CONFIG_DIR') or Path(os.environ.get('XDG_CONFIG_HOME') or HOME / '.config') / 'bat')
-    cache = Path(command('bat', '--cache-dir').strip())
-    for directory, artifact in (('themes', 'themes.bin'), ('syntaxes', 'syntaxes.bin')):
-        target = cache / artifact
-        if not target.is_file():
-            return [update('bat', 'missing', 'current inputs', 'cache')]
-        inputs = config / directory
-        if inputs.exists() and any(p.stat().st_mtime_ns > target.stat().st_mtime_ns for p in (inputs, *inputs.rglob('*'))):
-            return [update('bat', 'stale', 'current inputs', 'cache')]
-    return []
-
-
 def registry_digest(image):
     if '@' in image:
         raise ValueError(f'{image}: digest-pinned image cannot follow a tag')
@@ -328,7 +315,6 @@ def collect_updates():
         'Hindsight compatibility': hindsight_patch,
         'pi-mimir': lambda: checkout('pi-mimir', HOME / 'github/casualjim/pi-mimir'),
         'Helix grammars': helix_grammars,
-        'bat cache': bat_cache,
     }
     if DESKTOP:
         jobs['Noctalia sources'] = plugins

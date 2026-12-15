@@ -1,4 +1,4 @@
-# Arch and CachyOS, headless or desktop (select it with `mise run set-env arch ...`). The pacman and aur
+# Arch and CachyOS, headless or desktop (select it with `-E arch`). The pacman and aur
 # package names for everything that is not desktop-only; desktop packages are in mise.desktop.toml.
 # An Ubuntu machine would get the apt equivalents in mise.ubuntu.toml.
 # smolvm from the smol-machines pacman repo, not the AUR's or a distro's (those link the stock libkrun, which

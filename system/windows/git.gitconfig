@@ -1,0 +1,14 @@
+# Leave credential helpers to Git for Windows (Git Credential Manager).
+[user]
+	name = Ivan Porto Carrero
+	email = ivan@flanders.co.nz
+	useConfigOnly = true
+[core]
+	editor = hx
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[init]
+	defaultBranch = main
+[fetch]
+	prune = true

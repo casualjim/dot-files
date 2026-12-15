@@ -1,0 +1,1 @@
+{{ read_file(path=".config/helix/config.toml") | replace(from='["zsh", "-c"]', to='["pwsh", "-NoProfile", "-Command"]') }}

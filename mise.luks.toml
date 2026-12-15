@@ -1,5 +1,5 @@
-# A LUKS root unlocked with a FIDO2 token, on CachyOS booted by Limine (select it with
-# `mise run set-env ... luks`). Opt-in: the drop-in below replaces the initramfs HOOKS with a systemd initrd,
+# A LUKS root unlocked with a FIDO2 token, on CachyOS booted by Limine (add `luks` to the selected
+# environments). Opt-in: the drop-in below replaces the initramfs HOOKS with a systemd initrd,
 # and that lands at the next `mkinitcpio -P`, including the one every kernel update runs. A machine that
 # already boots the way it should leaves this environment out.
 

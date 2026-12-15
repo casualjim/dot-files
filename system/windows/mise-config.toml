@@ -1,0 +1,65 @@
+[settings]
+# Match the Windows identity install layout used by the checkout's experimental setting.
+# Otherwise shims for executables nested in their archives can fail outside the checkout.
+experimental = true
+
+[tools]
+# Secrets. Use the full age distribution, including age-plugin-tag.
+fnox = "latest"
+"github:FiloSottile/age" = "latest"
+"github:str4d/age-plugin-yubikey" = "latest"
+gopass = "latest"
+"npm:@bitwarden/cli" = "latest"
+
+# Runtimes, language servers, and native build tools.
+python = "3.13"
+rust = { version = "stable", components = "rust-analyzer,llvm-tools" }
+sccache = "latest"
+tree-sitter = "latest"
+taplo = "latest"
+"go:golang.org/x/tools/gopls" = "latest"
+"npm:typescript" = "latest"
+"npm:bash-language-server" = "latest"
+"npm:pyright" = "latest"
+"npm:@tailwindcss/language-server" = "latest"
+"npm:dockerfile-language-server-nodejs" = "latest"
+
+# Containers, Kubernetes, cloud, and data.
+"pipx:podman-compose" = { version = "latest", python = "3.13" }
+kubectl = "latest"
+helm = "latest"
+k9s = "latest"
+grpcurl = "latest"
+hcloud = "latest"
+flyctl = "latest"
+duckdb = "latest"
+rclone = "latest"
+mkcert = "latest"
+yq = "latest"
+
+# Git, coding agents, and terminal utilities.
+git-lfs = "latest"
+jjui = "latest"
+glow = "latest"
+sd = "latest"
+hyperfine = "latest"
+fastfetch = "latest"
+watchexec = "2.8"
+yazi = "latest"
+xh = "latest"
+codex = "latest"
+claude = "latest"
+pi = "latest"
+
+[env]
+EDITOR = "hx"
+VISUAL = "hx"
+# Prefer Podman's Compose provider even if Docker Compose is installed separately.
+PODMAN_COMPOSE_PROVIDER = "podman-compose"
+# Find LLVM and Gpg4win even if their installers did not update PATH for this process.
+# Prefer Gpg4win's GnuPG over the copy bundled in Git for Windows.
+_.path = [
+  '{{ env.ProgramW6432 | default(value=env.PROGRAMFILES | default(value=env.ProgramFiles | default(value="C:/Program Files"))) }}/LLVM/bin',
+  '{{ env.SystemDrive | default(value="C:") }}/Program Files (x86)/GnuPG/bin',
+  '{{ env.SystemDrive | default(value="C:") }}/Program Files/GnuPG/bin',
+]

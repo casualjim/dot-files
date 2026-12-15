@@ -1,0 +1,62 @@
+# Ensure consistent line endings
+* text=auto
+
+# Treat common binary formats as binary to avoid diff noise
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+
+# Lock down archives and fonts
+*.zip binary
+*.gz binary
+*.tgz binary
+*.rar binary
+*.tar binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+
+# Consider TS/JS/TSX as text with LF endings
+*.js text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.jsx text eol=lf
+
+# Config, documentation, and vector assets keep LF endings
+/.gitattributes text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.pkl text eol=lf
+*.md text eol=lf
+*.svg text eol=lf
+
+# Rust and Swift keep LF endings
+*.rs text eol=lf
+*.swift text eol=lf
+
+# Go should keep LF ending
+*.go text eol=lf
+go.mod text eol=lf
+go.work text eol=lf
+
+
+# Scripts should keep LF endings
+*.sh text eol=lf
+*.bash text eol=lf
+*.ps1 text eol=lf
+*.py text eol=lf
+
+# Windows batch files keep CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Explicitly mark lockfiles
+*.lock text eol=lf
+bun.lock text eol=lf
+
+# SQL keeps LF endings and uses the SQL linguist language
+*.sql text eol=lf linguist-language=SQL

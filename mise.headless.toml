@@ -1,4 +1,4 @@
-# A machine without a desktop, reached remotely (select it with `mise run set-env arch headless`).
+# A machine without a desktop, reached remotely (select it with `-E arch,headless`).
 # The tern-remote unit itself is a dotfile in ~/.config/mise/config.headless.toml.
 
 # Tern's remote sessions: serves this user's session daemon over QUIC, so Tern on another machine can attach.

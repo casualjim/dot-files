@@ -1,4 +1,4 @@
-# Debian and Ubuntu (select it with `mise run set-env ubuntu ...`).
+# Debian and Ubuntu (select it with `-E ubuntu`).
 
 # smolvm from the smol-machines apt repo (the vendor's packages bundle their libkrun fork). The repo is
 # unsigned, so it is a plain sources file rather than a [bootstrap.apt.sources] entry, which needs a key.

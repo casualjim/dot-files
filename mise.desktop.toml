@@ -1,4 +1,4 @@
-# A machine with a desktop: CachyOS + niri + Noctalia (select it with `mise run set-env arch desktop`).
+# A machine with a desktop: CachyOS + niri + Noctalia (select it with `-E arch,desktop`).
 # Desktop apps, the session, and what only a logged-in graphical user needs. Everything here is pacman or
 # aur, since a desktop machine is CachyOS. Hardware that differs per machine (a fingerprint reader) is
 # its own environment (mise.fprint.toml).

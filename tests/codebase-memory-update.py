@@ -8,7 +8,7 @@ import tempfile
 import tomllib
 
 root = Path(__file__).resolve().parents[1]
-task = tomllib.loads((root / 'mise.toml').read_text())['tasks']['codebase-memory-build']
+task = tomllib.loads((root / 'mise.unix.toml').read_text())['tasks']['codebase-memory-build']
 mise = shutil.which('mise')
 binary = '''#!/usr/bin/python3
 import json, os, sys

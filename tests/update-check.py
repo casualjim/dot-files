@@ -44,8 +44,6 @@ elif name == 'git':
         elif args[2:5] == ['rev-parse', '--verify', '--quiet']: print(args[-1].split('^')[0])
         else: print(('c' if 'grammars/sources' in args[1] and os.environ.get('GRAMMAR_CHANGED') else 'a') * 40)
     else: sys.exit(1)
-elif name == 'bat':
-    print(os.path.join(os.environ['HOME'], '.cache/bat'))
 elif name == 'noctalia':
     if os.environ.get('CHANGED'): print('community git https://example.test/plugins')
 elif name == 'podman':
@@ -56,7 +54,7 @@ elif name == 'podman':
 else: sys.exit(1)
 ''')
     stub.chmod(0o755)
-    for name in ('checkupdates', 'paru', 'mise', 'git', 'noctalia', 'podman', 'bat'):
+    for name in ('checkupdates', 'paru', 'mise', 'git', 'noctalia', 'podman'):
         (bins / name).symlink_to(stub)
     (home / 'sitecustomize.py').write_text('''import io, json, os, urllib.request
 class Response(io.BytesIO):
@@ -93,15 +91,7 @@ urllib.request.urlopen = open_url
     (helix / 'languages.toml').write_text('[[grammar]]\nname = "gotmpl"\nsource = { git = "https://example.test/g", rev = "' + 'a' * 40 + '" }\n')
     (src / 'parser.c').write_text('parser')
     (grammar / 'gotmpl.so').write_text('library')
-    themes = home / '.config/bat/themes'
-    themes.mkdir(parents=True)
-    (themes / 'theme.tmTheme').write_text('theme')
-    cache = home / '.cache/bat'
-    cache.mkdir(parents=True)
-    for name in ('themes.bin', 'syntaxes.bin'):
-        (cache / name).write_text('cache')
-    for path in (grammar / 'gotmpl.so', cache / 'themes.bin', cache / 'syntaxes.bin'):
-        os.utime(path, (2000000000, 2000000000))
+    os.utime(grammar / 'gotmpl.so', (2000000000, 2000000000))
     env = dict(os.environ, HOME=str(home), XDG_STATE_HOME=str(home / 'state'),
                XDG_CONFIG_HOME=str(home / '.config'), XDG_CACHE_HOME=str(home / '.cache'),
                PATH=str(bins), PYTHONPATH=str(home))
@@ -130,7 +120,7 @@ urllib.request.urlopen = open_url
     assert rows['container:app']['to_version'] == 'sha256:new'
     headless = home / 'headless'
     headless.mkdir()
-    for name in ('checkupdates', 'paru', 'mise', 'git', 'podman', 'bat'):
+    for name in ('checkupdates', 'paru', 'mise', 'git', 'podman'):
         (headless / name).symlink_to(stub)
     data, stderr = run(CHANGED='1', MISE_OUTDATED='1', OLD_RELEASE='1', PATH=str(headless))
     ids = {row['id'] for row in data['updates']}
@@ -153,13 +143,6 @@ urllib.request.urlopen = open_url
     data, _ = run()
     assert [row['id'] for row in data['updates']] == ['grammar:helix']
     os.utime(src / 'parser.c', (1000000000, 1000000000))
-    (cache / 'themes.bin').unlink()
-    data, _ = run()
-    assert [row['id'] for row in data['updates']] == ['cache:bat']
-    (cache / 'themes.bin').write_text('cache')
-    os.utime(cache / 'themes.bin', (1000000000, 1000000000))
-    data, _ = run()
-    assert [row['id'] for row in data['updates']] == ['cache:bat']
     (state / 'codebase-memory-mcp.revision').unlink()
     data, stderr = run()
     assert 'installed revision unknown' in data['info'] and stderr

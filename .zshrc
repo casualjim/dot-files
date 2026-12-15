@@ -29,7 +29,8 @@ fi
 #shellcheck shell=zsh
 
 # Environment variables and aliases live in mise, not here (PATH entries are the exception, below):
-#   ~/.config/mise/config.toml        shared: [env], [shell_alias]
+#   ~/.config/mise/config.toml        shared environment
+#   ~/.config/mise/config.unix.toml   Unix environment and [shell_alias]
 #   ~/.config/mise/config.linux.toml  Linux only
 # mise is activated by the oh-my-zsh mise plugin (see ~/.zsh_plugins.txt), so they apply
 # once that plugin has loaded. What stays below is what must exist before that point, or

@@ -28,7 +28,7 @@ def main():
         groups.setdefault(kind, []).append(name)
 
     known = {'checkupdates', 'paru', 'mise self', 'mise global',
-             'container', 'source', 'npm', 'grammar', 'cache', 'patch'}
+             'container', 'source', 'npm', 'grammar', 'patch'}
     unknown = groups.keys() - known
     sources = {'pi-mimir', 'claude-code-config', 'codebase-memory-mcp',
                'screensaver', 'docker-credential-gopass'}
@@ -36,7 +36,6 @@ def main():
                        if name not in sources and not name.startswith('Noctalia ')]
     if (unknown or unknown_sources or set(groups.get('npm', [])) - {'Hindsight'}
             or set(groups.get('grammar', [])) - {'helix'}
-            or set(groups.get('cache', [])) - {'bat'}
             or set(groups.get('mise self', [])) - {'mise'}
             or set(groups.get('patch', [])) - {'Hindsight'}):
         print('Unrecognized update rows; update aborted.', file=sys.stderr)
@@ -113,8 +112,6 @@ def main():
                         + groups.get('mise global', []))
     if groups.get('grammar') or 'helix' in changed_tools:
         run('mise', 'run', 'helix-grammars')
-    if groups.get('cache') or 'bat' in changed_tools:
-        run('mise', 'run', 'bat-cache')
     # Last: the build refuses while any client holds the daemon (Tern and its background service included),
     # so it is the step most likely to fail, and a failure here leaves every other update done.
     if 'codebase-memory-mcp' in source_updates:

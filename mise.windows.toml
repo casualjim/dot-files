@@ -1,0 +1,59 @@
+# Windows system packages and desktop apps, applied only by mise bootstrap.
+[bootstrap.packages]
+# Development and secrets. Gpg4win supplies GnuPG and graphical pinentry for gopass.
+"winget:Microsoft.PowerShell" = "latest"
+"winget:Microsoft.WindowsTerminal" = "latest"
+"winget:Microsoft.VisualStudio.BuildTools" = "latest"
+"winget:LLVM.LLVM" = "latest"
+"winget:Kitware.CMake" = "latest"
+"winget:RedHat.Podman" = "latest"
+"winget:GnuPG.Gpg4win" = "latest"
+"winget:Gyan.FFmpeg" = "latest"
+"winget:ImageMagick.ImageMagick" = "latest"
+
+# Desktop counterparts from the Linux/macOS manifests.
+"winget:Google.Chrome" = "latest"
+"winget:Tailscale.Tailscale" = "latest"
+
+# WinGet installs the Build Tools product. Mise's WinGet entries cannot select
+# Visual Studio workloads, so ensure MSVC and the SDK before installing Rust.
+[bootstrap.hooks.post-packages]
+description = "Upgrade PowerShell 7 and ensure the MSVC C++ workload and Windows SDK"
+run_windows = [
+  'powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "{{ config_root }}/system/windows/upgrade-powershell.ps1"',
+  'call "{{ config_root }}/system/windows/run-pwsh.cmd" ensure-msvc.ps1',
+]
+
+[bootstrap.hooks.post-tools]
+description = "Install the deployed Windows toolset, refresh mise shims, and set up PowerShell and Podman"
+run_windows = [
+  # A fresh mise process reads the user tool config that this bootstrap just copied.
+  'mise install',
+  'call "{{ config_root }}/system/windows/run-pwsh.cmd" setup-shims.ps1',
+  'call "{{ config_root }}/system/windows/run-pwsh.cmd" enable-profile.ps1',
+  'call "{{ config_root }}/system/windows/run-pwsh.cmd" setup-podman.ps1',
+  'call "{{ config_root }}/system/windows/run-pwsh.cmd" verify-dev-tools.ps1',
+]
+
+[dotfiles]
+# Select Terminal's built-in PowerShell 7 profile without replacing settings.json.
+"~/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json/powershell-default" = { source = "system/windows/terminal.json", merge = true, format = "jsonc" }
+# JJ reads RoamingAppData on native Windows, not ~/.config. Keep its primary user config intact.
+".config/jj/config.toml" = { mode = "copy", variants = [
+  { os = "windows", target = "{{ env.APPDATA }}/jj/conf.d/50-dot-files.toml" },
+] }
+# Append an include to the user's Git config. Git for Windows retains its credential helper.
+"~/.gitconfig/dot-files-windows" = { block = "[include]\n\tpath = ~/.config/git/dot-files-windows.gitconfig" }
+"~/.config/git/dot-files-windows.gitconfig" = { source = "system/windows/git.gitconfig", mode = "copy" }
+# Use the shared UI settings with pwsh in place of zsh. Leave Helix's native language defaults in place.
+"~/AppData/Roaming/helix/config.toml/dot-files-windows" = { source = "system/windows/helix-config.toml.tera", merge = true, template = "tera" }
+".config/helix/themes/catppuccin_mocha.toml" = { mode = "copy", variants = [
+  { os = "windows", target = "{{ env.APPDATA }}/helix/themes/catppuccin_mocha.toml" },
+] }
+# Make installed tools available via their shims outside this checkout. Leave the user's config.toml alone.
+".config/mise/conf.d/dot-files-tools.toml" = { mode = "copy", variants = [
+  { os = "windows", target = "{{ mise_config_dir }}/conf.d/dot-files-tools.toml" },
+] }
+"system/windows/mise-config.toml" = { mode = "copy", variants = [
+  { os = "windows", target = "{{ mise_config_dir }}/conf.d/dot-files-windows.toml" },
+] }

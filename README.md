@@ -7,6 +7,7 @@ CachyOS with niri and the Noctalia shell (Wayland only). The installer's own def
 (kernel, firmware, fprintd, snapper, limine, NetworkManager) are deliberately not repeated.
 
 Desktop bootstrap includes `virt-viewer` for virtual machine consoles alongside Remmina.
+On native Windows, mise installs shared command-line tools, including Umber.
 
 Nothing secret lives here. See [Secrets](#secrets).
 
@@ -14,7 +15,8 @@ Nothing secret lives here. See [Secrets](#secrets).
 
 | Path | What it is |
 | --- | --- |
-| `mise.toml` | What works on macOS and Linux: the check tools, `set-env`, identity and helper tasks. Run from this directory. |
+| `mise.toml` | Checkout entry point. The shared configuration is in `.config/mise/config.toml`. |
+| `mise.unix.toml` | Linux and macOS (loaded automatically): global setup and repo checks. |
 | `mise.linux.toml` | Any Linux (loaded automatically): TPM, YubiKey, gpg and gopass setup, podman, tailscale, polkit. |
 | `mise.arch.toml` | Arch and CachyOS, headless or desktop: the pacman and aur packages and the polkit PAM file. |
 | `mise.desktop.toml` | A machine with a desktop: apps, greetd, the keyring, Voxtype, the Chrome policy. |
@@ -22,43 +24,45 @@ Nothing secret lives here. See [Secrets](#secrets).
 | `mise.luks.toml` | Opt-in, for a LUKS root booted by Limine: the systemd initramfs drop-in for FIDO2 unlock, `rebuild-initramfs` and `enroll-fido2`. A machine that already boots the way it should leaves it out. |
 | `mise.headless.toml` | Opt-in, for a machine without a desktop reached remotely: the `tern-remote` user service and the `linger` task. |
 | `mise.macos.toml` | macOS (loaded automatically): Homebrew formulae and casks. A tool mise can install lives in mise `[tools]` instead; brew keeps libraries, apps, fonts and CLIs without a mise build. `mise bootstrap packages prune --manager brew` removes anything undeclared. |
-| `.config/mise/config.toml` | The **global** mise config shared by every OS: `[tools]`, `[env]`, and the `[dotfiles]` table that maps files here to `~`. |
+| `mise.windows.toml` | Native Windows (loaded automatically): WinGet desktop apps and system packages, PowerShell 7, Windows Terminal, MSVC/SDK, Gpg4win, Podman with WSL 2, and mise shims. |
+| `.config/mise/config.toml` | Shared mise settings, environment, and dotfile declarations. |
+| `.config/mise/conf.d/dot-files-tools.toml` | Shared tool defaults, deployed into the global mise config so shims work outside this checkout. |
+| `.config/mise/config.unix.toml` | Additional tools and shell settings for Linux and macOS, including Zage. |
+| `system/windows/mise-config.toml` | Native Windows user tools: secrets, runtimes, language servers, Kubernetes and cloud CLIs, Podman Compose, coding agents, and terminal tools. |
 | `.config/mise/config.linux.toml`, `config.desktop.toml`, `config.headless.toml`, `config.macos.toml` | Linux-wide, desktop-only AppImages, headless-only `tern-remote`, macOS-only (git credential helpers, pinentry-mac gpg-agent). `config.toml` deploys each only where its OS or environment applies, because bootstrap reads every mise config it deploys whatever environment is selected. |
-| `.config/mise/miserc.toml` | Turns on `auto_env` so the per-OS files load. `arch`, `ubuntu`, `desktop`, `headless`, `fprint` and `luks` cannot be detected, so you choose them per machine (below). |
+| `.miserc.toml`, `.config/mise/miserc.toml` | Turn on `auto_env` in the checkout and after global deployment. `arch`, `ubuntu`, `desktop`, `headless`, `fprint` and `luks` cannot be detected, so you choose them per machine (below). |
 | `.config/` and `.local/` | Dotfiles, symlinked or copied into `~` by `mise dot apply`. |
 | `.zshrc`, `.zsh_plugins.txt`, `.p10k.zsh` | Shell (zsh, antidote, powerlevel10k). The same files are used on macOS. |
-| `system/` | Files that belong under `/etc`, copied there by `mise bootstrap`. |
+| `.config/powershell/profile.ps1` | Startup settings loaded by the PowerShell 7 profile on Windows. |
+| `system/` | System configuration and scripts used by `mise bootstrap`. |
 | `hk.pkl` | Checks and git hooks ([hk](https://hk.jdx.dev)). Run them with `mise run check`. |
 
-## New machine
+## New machine (Linux and macOS)
 
-mise cannot deploy the config that declares its own `[dotfiles]` table, and bootstrap needs
-a few things in a particular order. In this order:
+From the checkout, use `mise dot apply` followed by `mise bootstrap`. Select the Linux machine's
+environments with `-E`. For example, on an Arch desktop:
 
 ```bash
-git clone <this repo> ~/github/casualjim/dot-files    # the path is set in .config/mise/config.toml
-cd ~/github/casualjim/dot-files
-mise trust
-mise run link-global-config      # links ~/.config/mise/config.toml to this repo's copy
-mise run set-env arch desktop    # arch, ubuntu, desktop, fprint, luks (galileo: arch desktop fprint luks)
-mise install                     # tools first: zage-install below needs the zage binary
-mise run zage-install            # services in mise.toml expect zage's units to exist
-mise dot apply                   # BEFORE bootstrap: several user units are dotfiles (see below)
-mise bootstrap                   # accounts, packages, /etc files, services, dotfiles, tools
+mise -E arch,desktop dot apply
+mise -E arch,desktop bootstrap --save-env
 ```
 
-`mise dot apply` comes first because bootstrap enables services before it applies dotfiles, and
-`keyring-unlock.service`, `gpg-agent-pass.service` and `yubikey-drill.timer` are dotfiles. Without
-it the services step stops on a unit that does not exist yet. `mise dot apply` will not overwrite
-an existing regular file; remove the old one (or pass `--force`).
-On Linux, its post-dotfiles hook reloads user systemd units so new Quadlets are generated before bootstrap
-inspects their services. Run `mise dot apply` again after adding a Quadlet or changing a user unit.
+Use `arch,headless` on a headless Arch machine or `ubuntu` on Ubuntu. Add `fprint` and `luks`
+only where they apply (galileo uses `arch,desktop,fprint,luks`). `--save-env` persists the
+selection for subsequent runs. On macOS, omit `-E` and `--save-env`; the `macos` environment
+loads automatically. Homebrew must already be installed.
 
-On macOS, skip `set-env`: the `macos` environment loads by itself. Homebrew must already be installed,
-because it provides mise, antidote and pinentry-mac.
+`mise dot apply` links the global mise config and deploys Linux user units before bootstrap
+enables them. It will not overwrite a conflicting regular file unless you pass `--force`.
+On Linux, it also reloads user systemd units so Quadlets are generated before bootstrap inspects
+their services. Run it again after adding a Quadlet or changing a user unit. Bootstrap installs
+the tools and sets up the Zage user service.
 
-Then the steps that need you present, in this order. **Log out and back in first**: bootstrap adds
-you to the `tss` and `input` groups, and the TPM and Voxtype need them.
+### Machine-specific enrollment and logins
+
+These steps need account access or hardware and aren't part of unattended bootstrap.
+**Log out and back in first**: bootstrap adds you to the `tss` and `input` groups, and the TPM and
+Voxtype need them.
 
 1. `mise run seal-keyring`: seal the login keyring password to the TPM. Needs the keyring password.
 2. **GPG.** Copy `~/.gnupg` from a machine with the keys, remove the lock files and sockets
@@ -83,7 +87,6 @@ you to the `tss` and `input` groups, and the TPM and Voxtype need them.
 
 | Task | When |
 | --- | --- |
-| `bat-cache` | After the Catppuccin bat themes change. |
 | `check`, `hooks` | The repo's checks and the git pre-commit hook; see [Checks](#checks). |
 | `rebuild-initramfs` | `luks` only. After the mkinitcpio drop-in changes. |
 | `seal-keyring`, `seal-gpg` | Re-run after changing the keyring or GPG passphrase. |
@@ -98,7 +101,112 @@ you to the `tss` and `input` groups, and the TPM and Voxtype need them.
 | `screensaver-install` | After desktop bootstrap: build `casualjim/omarchy-screensaver` branch `niri-screensaver` into `~/.local/bin`. Re-run to update. |
 | `age-plugin-tpm-v2` | Arch. Runs from `mise bootstrap` (the `bootstrap` task) and rebuilds only when the pinned commit changes. Builds `age-plugin-tpm` from the leoncamel/age-plugin-tpm fork into `~/.local/bin`. It reads the `p256tagv2` stanzas age 1.4.0 writes, which the packaged 1.0.1 cannot, and adds post-quantum `age1tagpq1` keys. Remove once a release supports `age1tagpq1`. |
 
-## Day to day
+## Windows
+
+Start in the inbox Windows PowerShell (5.1) with WinGet (App Installer) available:
+
+```powershell
+winget install --id Git.Git --exact
+winget install --id jdx.mise --exact
+```
+
+Open a fresh, non-elevated Windows PowerShell under the account whose agents will run containers.
+It should now see Git and mise on `Path`. Run:
+
+```powershell
+git clone https://github.com/casualjim/dot-files.git
+Set-Location dot-files
+mise dot apply
+mise bootstrap
+```
+
+If WinGet reports unaccepted source agreements, run `winget list` interactively to review them
+before retrying. Mise checks installed packages non-interactively. You can preview the bootstrap
+with `mise bootstrap --dry-run`.
+
+`mise bootstrap` installs PowerShell 7 (`pwsh.exe`) if missing and upgrades it to the latest stable
+WinGet release on every normal run, without needing `--upgrade`. For a rerun, close PowerShell 7
+sessions and invoke bootstrap from Windows PowerShell 5.1 so the installer can replace the old 7.x
+files. Bootstrap also installs Visual Studio Build Tools (2026), LLVM and CMake, makes sure the
+MSVC C++ workload and Windows SDK are present, and installs the mise tools. Installers may ask for
+administrator approval or a restart.
+
+The Windows desktop baseline includes editors and Git clients, browsers, communication apps,
+password managers, sync clients, Yubico Authenticator, Tailscale, and media tools. See the exact app
+list in `mise.windows.toml`. The user toolset in `system/windows/mise-config.toml` adds Python,
+Rust with rust-analyzer, language servers, Kubernetes tools, Git LFS, and Pi, Codex, and Claude Code
+alongside the shared Node, Go, Zig, and Helix setup. No Bash runtime is needed for the Windows
+bootstrap. The Windows setup does not run Linux systemd/TPM services or macOS launch agents;
+Headroom and the Hindsight login service are not provisioned on Windows.
+
+Close all Windows Terminal windows and reopen Terminal from Start. Its default profile is now
+**PowerShell** (7) for the standard packaged Windows Terminal. `pwsh` starts PowerShell 7 from
+any other shell. Windows PowerShell 5.1 (`powershell.exe`) stays installed for compatibility.
+
+Windows uses Podman for local Linux containers, matching rootless Podman on Linux and OrbStack on
+macOS. Bootstrap installs Podman through WinGet and sets up WSL 2 if needed, without installing a
+separate Linux distro. Windows may ask for administrator approval. If WSL setup requires a restart,
+restart and rerun `mise bootstrap`; no separate WSL install command is needed.
+
+Bootstrap creates and starts a rootless Podman machine under the current Windows account, leaving
+existing machine and connection settings alone. Agents running under that account share the machine.
+After a later reboot, run `podman machine start` if the machine is stopped, or rerun bootstrap.
+
+Bootstrap also installs `podman-compose`. Use `podman compose` in Windows mise tasks; for example,
+`mise exec -- podman compose up -d` starts the Compose project in the current directory. This uses
+Podman, not Docker Desktop, and does not add a `docker` command.
+
+Smoke test from a fresh PowerShell window:
+
+```powershell
+podman run --rm docker.io/library/alpine:latest echo 'Podman works'
+mise exec -- podman compose version
+```
+
+### Windows secrets
+
+Bootstrap installs `fnox`, the complete age distribution (`age`, `age-keygen`, `age-plugin-tag`),
+`age-plugin-yubikey`, and `gopass` with Gpg4win. It checks that the tools are visible to mise. It
+does not copy identities, initialize a new password store, or replace Git Credential Manager.
+
+- **fnox:** Restore your encrypted configuration to `$HOME/.config/fnox/config.toml` and set its
+  age `key_file` or named identity to one that can decrypt on Windows. For an existing YubiKey
+  recipient, use the same YubiKey and its identity file. The Linux TPM identity cannot be copied
+  to Windows; use another existing recipient or add a new recipient from a machine that can
+  already decrypt. Use `mise exec -- fnox check` to check resolution without printing values.
+- **gopass:** Import your existing GPG keys using Kleopatra or `gpg --import` from a trusted backup,
+  then restore the existing store with `mise exec -- gopass clone <store-url>` if it isn't already
+  present. Gpg4win handles passphrase prompts; the Linux TPM-sealed GPG session setup does not apply.
+
+### Windows shells and editors
+
+For native C/C++ builds, open **Developer PowerShell** or the **x64 Native Tools Command Prompt**
+for that Visual Studio version to load `cl.exe`, the linker and the SDK. Use `mise exec` for
+project tools if mise isn't activated in that shell. `mise install` alone installs the tools but
+not the WinGet packages or the MSVC workload. Windows does not load the Unix toolset or run its
+provisioning.
+
+`mise dot apply` deploys the global mise tools, Jujutsu identity and Delta diff settings in
+`%APPDATA%\jj\conf.d\50-dot-files.toml`, a Git config include that leaves Git Credential Manager
+in place, and the Helix UI and theme with `pwsh` as its shell. It does not replace your primary mise,
+Jujutsu, or Git config. Helix keeps its built-in language defaults on Windows rather than referencing
+language servers from the Unix toolset.
+
+Bootstrap refreshes mise shims and adds their directory to your user `Path`. It also adds a line to
+PowerShell 7's `$PROFILE.CurrentUserAllHosts` to activate mise, enable PSReadLine prefix history
+search, and add `ll` if it is not already defined. Existing profile contents are kept. Restart
+already open editors and shells to pick up the changes.
+
+From a new terminal outside the checkout, check `$PSVersionTable.PSVersion`, `jj config get user.name`,
+and `jj config get merge-tools.delta.program` (should print `delta`, not `sh`). A Git-only clone is
+not yet a Jujutsu workspace; run `jj git init --colocate` in that clone only if you want to use both
+tools there.
+
+On Windows, `jj config get working-copy.eol-conversion` should print `input`. Jujutsu normalizes
+CRLF to LF when snapshotting text without forcing CRLF on checkout. It does not use Git's per-file
+`.gitattributes` rules. This setting does not change Linux or macOS behavior.
+
+## Day to day (Linux and macOS)
 
 ```bash
 mise dot apply                # deploy configuration and user units before services are applied
@@ -125,8 +233,8 @@ not enabled at login. Artwork lives in `.config/niri/screensaver.txt`. Run
 
 ## Checks
 
-`hk.pkl` runs these on the repo's own files: `taplo` (TOML), `shellcheck` (the scripts), `zsh -n`
-(`.zshrc`, `.p10k.zsh`), `rumdl` (Markdown), `xmllint` (fontconfig and the bat themes),
+On Linux and macOS, `hk.pkl` runs these on the repo's own files: `taplo` (TOML), `shellcheck` (the scripts), `zsh -n`
+(`.zshrc`, `.p10k.zsh`), `rumdl` (Markdown), `xmllint` (fontconfig),
 `niri validate` (KDL), the git and Ghostty config validators, `oxlint` (JavaScript, including the
 polkit rule), and `betterleaks` plus `detect-private-key` for secrets, since this repo is public.
 They only report; nothing rewrites your files.
@@ -137,7 +245,7 @@ mise run hooks    # install the git pre-commit hook in this clone
 ```
 
 jj does not run git hooks, so `jj commit` skips the pre-commit hook. Run `mise run check` before
-committing with jj. The tools are declared in `mise.toml`, so they are only active inside this repo.
+committing with jj. The check tools are declared in `mise.unix.toml`, so they are only active inside this repo.
 
 ## Things that will bite you
 
@@ -150,9 +258,6 @@ committing with jj. The tools are declared in `mise.toml`, so they are only acti
 - **`fontfeatures` in fontconfig hangs Pango apps.** `fonts.conf` must not append `fontfeatures`
   for the Mona Sans or Monaspace families. Ghostty hung at 100% CPU, and niri hung at login so
   the compositor was killed. Set stylistic sets in the app instead. This once needed a rescue boot.
-- **Services order.** `mise bootstrap` applies services before installing tools. A service whose
-  unit does not exist yet (zage) aborts the whole services step, which is why `zage-install`
-  comes first.
 - **The keyring unit needs the polkit rule** in `system/etc/polkit-1/`, or
   `systemd-creds decrypt` as a normal user is refused. The rule also allows `encrypt`, which the
   `seal-*` tasks need. The packaged `gnome-keyring-daemon.socket/.service` are masked on purpose.
@@ -163,7 +268,7 @@ committing with jj. The tools are declared in `mise.toml`, so they are only acti
   (`free(): invalid pointer`, not fixed upstream as far as we know); the 5 s fingerprint timeout
   keeps it from blocking the prompt.
 - **What lives in `.zshrc` and what in mise.** Environment variables, PATH entries and most
-  aliases are in `.config/mise/config.toml` (Linux-only ones in `config.linux.toml`). They
+  aliases are in `.config/mise/config.toml` and `config.unix.toml` (Linux-only ones in `config.linux.toml`). They
   apply once the oh-my-zsh `mise` plugin has activated mise, partway through `antidote load`,
   so anything needed earlier stays in `.zshrc` (`TERM`, history, `ZSH_CACHE_DIR`, the macOS
   Homebrew PATH). The `eza` aliases also stay there: the oh-my-zsh `eza` plugin loads after
@@ -196,13 +301,12 @@ Direct script entrypoints reject other operating systems before probing or chang
 - Disables `arch-update.timer` through bootstrap and its separate tray through an XDG autostart `Hidden=true`
   override. Log out once after applying if that tray is already running.
 - Updates mise itself and outdated global tools, respecting configured version constraints. The repo's own check
-  tools (`mise.toml`: hk, oxlint, taplo, ...) are not upgraded; bump them by hand when you want to.
+  tools (`mise.unix.toml`: hk, oxlint, taplo, ...) are not upgraded; bump them by hand when you want to.
 - Runs `podman auto-update` when containers are outdated. The existing auto-update timer remains enabled.
 - Updates only changed Noctalia plugin sources and source builds.
 - Updates Hindsight only when its installed package is outdated. Reapplies its compatibility patch after
   Hindsight staging or when a pi-mimir update changes the patcher.
-- Rebuilds Helix grammars and the bat cache when the check finds them stale, or after a detected update
-  to the corresponding tool.
+- Rebuilds Helix grammars when the check finds them stale or Helix is updated.
 - Runs `antidote update` when a zsh plugin bundle is behind its upstream branch (pinned bundles are skipped).
 - Builds codebase-memory last: it refuses while any client holds the daemon, including Tern and its background
   service, so close Tern before updating or rerun once it is closed. Everything else is already done by then.

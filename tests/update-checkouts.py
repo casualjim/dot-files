@@ -12,7 +12,7 @@ mise = shutil.which('mise')
 assert mise, 'mise is required for the checkout update test'
 jj_bin = shutil.which('jj')
 assert jj_bin, 'jj is required for the checkout update test'
-task = tomllib.loads((root / 'mise.toml').read_text())['tasks']['pi-mimir-sync']
+task = tomllib.loads((root / 'mise.unix.toml').read_text())['tasks']['pi-mimir-sync']
 
 with tempfile.TemporaryDirectory(prefix='checkout-update-test-') as directory:
     fixture = Path(directory)

@@ -111,18 +111,17 @@ if [ "$command" = "$FAIL" ]; then exit 42; fi
     result, commands = run(['source:claude-code-config'], fail='codebase-memory-mcp daemon status')
     assert result.returncode == 0 and commands == ['mise run claude-code-config-sync', ANTIDOTE]
 
-    result, commands = run(['mise global:helix', 'cache:bat'])
+    result, commands = run(['mise global:helix'])
     assert result.returncode == 0, result.stderr
-    assert commands == ['mise upgrade --global helix', ANTIDOTE, 'mise run helix-grammars',
-                        'mise run bat-cache'], commands
+    assert commands == ['mise upgrade --global helix', ANTIDOTE, 'mise run helix-grammars'], commands
 
     result, commands = run(['source:codebase-memory-mcp'], fail='mise run codebase-memory-build')
     assert result.returncode == 42 and commands == [ANTIDOTE, 'mise run codebase-memory-build']
 
-    result, commands = run(['source:codebase-memory-mcp', 'cache:bat', 'source:claude-code-config'])
+    result, commands = run(['source:codebase-memory-mcp', 'source:claude-code-config'])
     assert result.returncode == 0, result.stderr
     assert commands == ['mise run claude-code-config-sync', ANTIDOTE,
-                        'mise run bat-cache', 'mise run codebase-memory-build'], commands
+                        'mise run codebase-memory-build'], commands
 
     mise = shutil.which('mise')
     assert mise, 'mise is required to test the update task'

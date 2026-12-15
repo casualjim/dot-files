@@ -1,0 +1,111 @@
+# Additional global tools and shell settings for Linux and macOS.
+[tools]
+cargo-binstall = "latest"
+cargo-dist = "latest"
+"cargo:cargo-release" = "latest"
+"cargo:cargo-zigbuild" = "latest"
+"cargo:grc-rs" = "latest"
+"aqua:nextest-rs/nextest/cargo-nextest" = "latest"
+gup = "latest"
+"github:rtk-ai/rtk" = "latest"
+fnox = "latest"
+# Pinned because the v2.9.0 GitHub release was published with no binaries.
+watchexec = "2.8"
+fastfetch = "latest"
+kubectl = "latest"
+helm = "latest"
+"github:cloudnative-pg/cloudnative-pg" = "latest"
+"github:casualjim/zage" = "latest"
+"github:casualjim/remark" = "latest"
+# The aqua entry only exposes age and age-keygen; fnox also needs age-plugin-tag for age1tag1 recipients.
+"github:FiloSottile/age" = "latest"
+# Language servers named in .config/helix/languages.toml.
+"npm:typescript" = "latest" # 7.x: the native compiler provides `tsc --lsp`.
+"npm:bash-language-server" = "latest"
+"npm:pyright" = "latest"
+"go:golang.org/x/tools/gopls" = "latest"
+"github:washanhanzi/cargo-appraiser" = "latest"
+"npm:@tailwindcss/language-server" = "latest"
+"npm:dockerfile-language-server-nodejs" = "latest"
+"npm:@informalsystems/quint-language-server" = "latest"
+"go:github.com/isaacphi/mcp-language-server" = "latest"
+# Pin a private CPython (3.13 has a wheel for systemd-language-server's lxml 5.4).
+"pipx:systemd-language-server" = { version = "latest", python = "3.13" }
+tealdeer = { version = "latest", postinstall = "tldr --update" }
+gdu = "latest"
+duf = "latest"
+yazi = "latest"
+curlie = "latest"
+worktrunk = "latest"
+# The aqua Bitwarden entry expects bw-linux-<ver>.zip; use the npm package.
+"npm:@bitwarden/cli" = "latest"
+bitwarden-secrets-manager = "latest"
+
+# Dev tools carried over from the previous machine's `paru -Qm`.
+act = "latest"
+devcontainer-cli = "latest"
+duckdb = "latest"
+"github:ferronweb/ferron" = "latest"
+flyctl = "latest"
+"aqua:fullstorydev/grpcui" = "latest"
+grpcurl = "latest"
+hcloud = "latest"
+"github:apricote/hcloud-upload-image" = "latest"
+jjui = "latest"
+k3d = "latest"
+kubelogin = "latest"
+"github:LadybugDB/ladybug" = "latest"
+"aqua:go-acme/lego" = "latest"
+"aqua:nats-io/natscli" = "latest"
+restate = { version = "latest", os = ["linux", "macos"] }
+slsa-verifier = "latest"
+difftastic = "latest"
+"github:casualjim/fmp-rs" = "latest"
+git-lfs = "latest"
+# Shared Cargo compile cache. Editor checks are routed in .config/helix/languages.toml.
+mr-boxington = "latest"
+pi = "latest"
+
+# Tools moved from Homebrew on macOS.
+aws-cli = "latest"
+ccache = "latest"
+dive = "latest"
+doctl = "latest"
+"pypi:git-filter-repo" = { version = "latest", python = "3.13" }
+glow = "latest"
+sd = "latest"
+tokei = "latest"
+tree-sitter = "latest"
+websocat = "latest"
+"npm:json-schema-to-typescript" = "latest"
+"npm:@e2b/cli" = "latest"
+"github:casualjim/heimdall-sandbox" = "latest"
+codex = "latest"
+agy = "latest"
+claude = "latest"
+herdr = "latest"
+"github:matthewyjiang/rho" = "latest"
+"github:matthewyjiang/rho-ui" = "latest"
+
+[tools.rust]
+version = "stable"
+profile = "default"
+components = "llvm-tools,rust-analyzer"
+mr_boxington = true
+targets = "x86_64-unknown-linux-gnu,x86_64-unknown-linux-musl,aarch64-unknown-linux-gnu,aarch64-apple-darwin,aarch64-apple-ios-sim,wasm32-unknown-unknown,wasm32-wasip2"
+
+[env]
+LANG = "en_US.utf-8"
+ZAGE_SUGGEST_TIMEOUT = "2s"
+ZAGE_ALIAS_FILE = "{{ env.HOME }}/.config/zage/aliases"
+
+# The oh-my-zsh eza plugin loads after mise, so the eza aliases stay in .zshrc.
+[shell_alias]
+du = "gdu -n"
+df = "duf"
+cat = "umber"
+ping = "prettyping --nolegend"
+humanlog = "humanlog --skip-unchanged=false --truncate=false"
+
+# The aliases are user data, not dotfiles; create only their parent directory.
+[bootstrap.directories."~/.config/zage"]
