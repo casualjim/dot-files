@@ -96,7 +96,7 @@ you to the `tss` and `input` groups, and the TPM and Voxtype need them.
 | `codebase-memory-build` | Refuse active codegraph clients or workers, stop the idle native daemon, pull and build with the UI, then install. Restore a previously permanent daemon on success or failure. |
 | `codebase-memory-install` | First time only: `codebase-memory-mcp install -y --hooks` (builds first). |
 | `screensaver-install` | After desktop bootstrap: build `casualjim/omarchy-screensaver` branch `niri-screensaver` into `~/.local/bin`. Re-run to update. |
-| `age-plugin-tpm-v2` | Arch. Build `age-plugin-tpm` from Foxboron/age-plugin-tpm#52 (pinned commit) into `~/.local/bin`. The packaged 1.0.1 cannot decrypt what age 1.4.0 encrypts to the TPM key. Remove once a release supports `p256tagv2`. |
+| `age-plugin-tpm-v2` | Arch. Runs from `mise bootstrap` (the `bootstrap` task) and rebuilds only when the pinned commit changes. Builds `age-plugin-tpm` from the leoncamel/age-plugin-tpm fork into `~/.local/bin`. It reads the `p256tagv2` stanzas age 1.4.0 writes, which the packaged 1.0.1 cannot, and adds post-quantum `age1tagpq1` keys. Remove once a release supports `age1tagpq1`. |
 
 ## Day to day
 
@@ -354,6 +354,88 @@ updates itself and the components it manages: `tern` (the terminal), `omp` (the 
 (a copy-on-write filesystem) and `abkit` (the WebKit library it embeds). **Do not install any of those
 with mise or pacman**, or two updaters will fight over the same files. Only `~/.config/tern/settings.json`
 is tracked here, as a copy that `dotfiles-sync-back` keeps current (see below).
+
+## Post-quantum migration (in progress)
+
+Goal: every secret the machines hold is encrypted so that a future quantum computer cannot read what is recorded
+today. The steps run in order, and each is verified before the next starts. An agent on any machine: read this
+section first, do only your machine's steps, and update the tables when a step is done. Hardware steps (TPM,
+YubiKey, Secure Enclave) run on the host. The agent sandbox has no `/dev/tpmrm0`, so ask the user to run them.
+
+| Step | State |
+| --- | --- |
+| 1. SSH: `mlkem768x25519` key exchange, ML-DSA and P-384 host keys (`10-pq.conf` in `mise.arch.toml`) | Done. Deployed and verified on every machine. |
+| 2. TPM plugin with hybrid keys: task `age-plugin-tpm-v2`, run by `mise bootstrap` on Arch | Done. Installed on galileo. |
+| 3. fnox: move to hybrid recipients only, then re-encrypt | Waiting for every machine's hybrid key |
+| 4. gopass: move from GPG to age with hybrid recipients | After step 3 |
+
+Hybrid keys are ML-KEM-768 + P-256 (`age1tagpq1…`), or ML-KEM-768 inside the Secure Enclave on the Mac.
+
+| Key | Plugin | Notes |
+| --- | --- | --- |
+| TPM (Arch) | `age-plugin-tpm` from the leoncamel fork, pinned in `mise.arch.toml` | No PIN, so services can decrypt unattended. That is deliberate. |
+| Secure Enclave (Mac) | `brew:age-plugin-se`, 0.3.0 or newer | |
+| YubiKey (recovery) | `age-plugin-yubikey`, 0.6.0 or newer | Arch Linux ARM still ships 0.5.1, which cannot do hybrid keys |
+| Encrypting to `age1tagpq1` | `age-plugin-tagpq`, in the `age` release that mise installs | |
+
+**Do not re-encrypt early.** age labels hybrid recipients `postquantum` and will not mix them with classic ones.
+Even if it did, one classic recipient left in the list would leave every file breakable. So fnox switches in one
+re-encrypt, after every row in the status table below is done. Until then, keep the current recipients.
+
+Recipients never go in this repo. Each machine appends its own to `~/.config/fnox/pq-recipients.txt`, a line
+`# <machine> <key>` followed by the recipient. That file travels between machines the same way `config.toml` in
+that directory does, by copying it. Take recipients from the generate output or from the hardware
+(`age-plugin-yubikey --list`), not by re-deriving them from an identity file: identity files are not
+integrity-protected.
+
+### Per machine
+
+Arch with a TPM:
+
+1. `mise dot apply`, then `mise bootstrap`. Check that `~/.local/state/dotfiles/age-plugin-tpm.revision` matches
+   `rev` in `mise.arch.toml`, and that `command -v age-plugin-tpm` is `~/.local/bin/age-plugin-tpm`.
+2. Check that the current key still decrypts: `fnox get HINDSIGHT_API_KEY`.
+3. Check that `_AGE_TPM_SIMULATOR` is not set anywhere. When it is set, the plugin silently uses a software TPM with
+   a public seed, and the key protects nothing.
+4. `age-plugin-tpm --generate -o ~/.config/fnox/tpm-pq.txt`, without `--pin`. Append the `age1tagpq1…` recipient
+   it prints to `~/.config/fnox/pq-recipients.txt`.
+
+Mac:
+
+1. `mise dot apply`, then `mise bootstrap`.
+2. Generate a hybrid Secure Enclave key with `age-plugin-se`. Its `--help` names the post-quantum option. Save the
+   identity as `~/.config/fnox/se-pq.txt` and append the recipient to `~/.config/fnox/pq-recipients.txt`.
+
+YubiKey recovery key, once, on any machine with the key plugged in and `age-plugin-yubikey` 0.6.0 or newer:
+
+1. `age-plugin-yubikey --generate --type tagpq --name fnox-recovery-pq --pin-policy once --touch-policy always`
+   (`tagpq` is the default in 0.6.0; add `--serial N` if several keys are plugged in). Leave out `--slot` and
+   `--force`, so it takes a free slot and cannot overwrite the current key. Save the identity as
+   `~/.config/fnox/yubikey-pq.txt` and append the `age1tagpq1…` recipient from `age-plugin-yubikey --list` to
+   `~/.config/fnox/pq-recipients.txt`.
+
+Mark a row done when its recipient is in `pq-recipients.txt`. Add a row for any machine missing from the table.
+
+| Machine | Key | State |
+| --- | --- | --- |
+| galileo | TPM | done |
+| euclides | TPM | pending |
+| descartes | Secure Enclave | pending |
+| (any) | YubiKey recovery | done (generated on galileo) |
+
+### Cutover (once, after every row is done)
+
+1. Round trip on a throwaway secret first. Have fnox encrypt it to every hybrid recipient, then decrypt it with
+   each identity. This settles two open questions: whether fnox needs `age-plugin-tagpq` on PATH, and whether
+   the Secure Enclave plugin's stanza works with the others.
+2. Replace the fnox recipient list with the recipients in `~/.config/fnox/pq-recipients.txt` only, point fnox at
+   the `*-pq.txt` identities, and run `fnox reencrypt -p age`.
+3. Update [fnox keys](#fnox-keys-age-hardware-backed) to describe the new keys, and mark step 3 done.
+
+gopass comes after that. Run `gopass convert --crypto age --move=false` on a copy, add the hybrid recipients with
+`gopass recipients add`, and check that every machine decrypts. Then cut over and rotate the long-lived secrets,
+because the old GPG ciphertext stays in git history. Still open: whether gopass's age backend can decrypt with
+hardware plugin identities, or only encrypt to them.
 
 ## Not done yet
 

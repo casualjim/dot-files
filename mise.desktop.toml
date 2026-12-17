@@ -82,6 +82,7 @@
 "pacman:yt-dlp" = "latest"
 "pacman:mpv" = "latest"
 "pacman:mpv-mpris" = "latest"
+"pacman:gst-plugin-rsaudiofx" = "latest"
 "pacman:wtype" = "latest"
 # voxtype: push-to-talk dictation. The prebuilt binary avoids a long compile, and it also
 # installs /usr/bin/voxtype-audio-bridge, which the plugin's live overlay needs.

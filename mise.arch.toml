@@ -88,6 +88,7 @@ pre-packages = "test -f /var/lib/pacman/sync/smol-machines.db || sudo pacman -Sy
 "pacman:pinentry" = "latest"
 "pacman:gocryptfs" = "latest"
 "pacman:virglrenderer" = "latest"
+"pacman:webkit2gtk-4.1" = "latest"
 # Xvfb: virtual X server for headless GUI/browser runs.
 "pacman:xorg-server-xvfb" = "latest"
 "pacman:zip" = "latest"
@@ -113,25 +114,37 @@ group = "root"
 mode = "0644"
 
 # The pacman age-plugin-tpm (1.0.1) cannot read the p256tagv2 stanzas that age 1.4.0 writes for age1tag1 recipients,
-# so fnox secrets encrypted since then fail with "No matching keys found" on the TPM key. This builds
-# Foxboron/age-plugin-tpm#52, which adds p256tagv2, pinned to the reviewed commit. ~/.local/bin comes before /usr/bin
-# on PATH, so it shadows the package. Delete this task and ~/.local/bin/age-plugin-tpm once a release reads p256tagv2.
+# and has no post-quantum keys. This builds leoncamel/age-plugin-tpm (branch feat/tagv2-mlkem768-pq), a fork that
+# adds p256tagv2 and ML-KEM-768 + P-256 hybrid keys (age1tagpq1), pinned to the security-reviewed commit.
+# ~/.local/bin comes before /usr/bin on PATH, so it shadows the package. Delete this task and
+# ~/.local/bin/age-plugin-tpm once a release supports age1tagpq1.
 [tasks.age-plugin-tpm-v2]
-description = "Build age-plugin-tpm with p256tagv2 support (Foxboron/age-plugin-tpm#52) into ~/.local/bin"
+description = "Build age-plugin-tpm with p256tagv2 and age1tagpq1 support (leoncamel/age-plugin-tpm fork) into ~/.local/bin"
 shell = "bash -c"
 run = '''
 set -euo pipefail
-# The commit exists only on the PR, which the Go module proxy does not serve, so build from a clone.
-rev=e0a4714cc446448ca03f8a00f2d9f1568cf9ddf7
+# The commit exists only on the fork, which the Go module proxy does not serve under this module path, so build from a clone.
+rev=360f0cd6970f7f79862343cd7eca587c56a69d48
+# The bootstrap task runs this on every bootstrap, so skip the build when the pinned commit is already installed.
+marker="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/age-plugin-tpm.revision"
+if [[ -x $HOME/.local/bin/age-plugin-tpm && -f $marker && $(<"$marker") == "$rev" ]]; then
+  exit 0
+fi
 src=$(mktemp -d)
 trap 'rm -rf "$src"' EXIT
 git -C "$src" init -q
-git -C "$src" fetch -q --depth 1 https://github.com/Foxboron/age-plugin-tpm "$rev"
+git -C "$src" fetch -q --depth 1 https://github.com/leoncamel/age-plugin-tpm "$rev"
 git -C "$src" checkout -q FETCH_HEAD
 cd "$src"
-# The PR's tests run against a simulated TPM: v1 and v2 stanzas, PIN handling, malformed stanzas.
-go test ./plugin/ -run 'TestP256TagV1AndV2Compat|TestEncryptionDecryption' -count=1
+# The fork's tests run against a simulated TPM: classic v1/v2 stanzas, hybrid keys, PIN handling, malformed stanzas.
+go test ./plugin/ -run 'TestP256TagV1AndV2Compat|TestEncryptionDecryption|TestHybrid' -count=1
 go build -trimpath -o "$HOME/.local/bin/age-plugin-tpm" ./cmd/age-plugin-tpm
 bin=$(command -v age-plugin-tpm)
 [[ $bin == "$HOME/.local/bin/age-plugin-tpm" ]] || { echo "age-plugin-tpm resolves to $bin, not ~/.local/bin" >&2; exit 1; }
+mkdir -p "${marker%/*}"
+printf '%s\n' "$rev" > "$marker"
 '''
+
+# `mise bootstrap` runs this task last, so the pinned build lands with the rest of the machine.
+[tasks.bootstrap]
+depends = ["age-plugin-tpm-v2"]
