@@ -508,8 +508,9 @@ Arch with a TPM:
 Mac:
 
 1. `mise dot apply`, then `mise bootstrap`.
-2. Generate a hybrid Secure Enclave key with `age-plugin-se`. Its `--help` names the post-quantum option. Save the
-   identity as `~/.config/fnox/se-pq.txt` and append the recipient to `~/.config/fnox/pq-recipients.txt`.
+2. `age-plugin-se keygen --pq --access-control=<same as the current key> -o ~/.config/fnox/se-pq.txt`. The current
+   key's `# access control:` line shows its setting. `--pq` always makes an `age1tagpq1…` recipient, the same type
+   as the TPM and YubiKey keys. Append the `Public key:` it prints to `~/.config/fnox/pq-recipients.txt`.
 
 YubiKey recovery key, once, on any machine with the key plugged in and `age-plugin-yubikey` 0.6.0 or newer:
 

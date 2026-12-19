@@ -18,38 +18,16 @@
   "tmux_status": false,
   "material": "Glass",
   "opacity": 75,
+  "command_lenses": false,
+  "native_completion": false,
   "surface_diffs": "Split",
   "surface_tab_width": 2,
   "surface_chat": "Spine",
-  "prompt_style": "tokyonight",
-  "prompt_parts": {
-    "palette": "pastel"
-  },
-  "prefs_width": 989,
-  "file_tree": {
-    "open": true,
-    "width": 302
-  },
+  "prompt_style": "catppuccin",
   "git": {
     "external_editor": "zed --wait",
     "diff_split": true,
     "diff_file_view": true
-  },
-  "sqlite": {
-    "recent": [
-      {
-        "path": "/home/ivan/github/lotsaai/nirvana/verification/core/s2/CLAUSES-PENDING.tsv",
-        "read_only": false
-      },
-      {
-        "path": "/home/ivan/github/lotsaai/nirvana/verification/core/units.tsv",
-        "read_only": false
-      },
-      {
-        "path": "/home/ivan/wagyu/casualjim/qstack/bugs/verified-bugs.csv",
-        "read_only": false
-      }
-    ]
   },
   "agents": {
     "auto_acp": true,

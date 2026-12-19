@@ -11,6 +11,8 @@ Image=ghcr.io/headroomlabs-ai/headroom
 # Only a label: podman-auto-update.timer (enabled in mise.linux.toml) pulls a newer image and restarts the unit.
 AutoUpdate=registry
 ContainerName=headroom
+# Same as compose's `init: true`: an init process as PID 1 forwards signals and reaps zombies.
+RunInit=true
 PublishPort=127.0.0.1:8788:8787
 Environment=HEADROOM_HOST=0.0.0.0
 Environment=HEADROOM_PORT=8787

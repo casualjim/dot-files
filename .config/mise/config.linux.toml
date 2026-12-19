@@ -25,6 +25,9 @@ post-dotfiles = "systemctl --user daemon-reload"
 # Quadlet: podman generates headroom.service from it (volume dir is declared in mise.linux.toml).
 "~/.config/containers/systemd/headroom.container" = { mode = "copy" }
 "~/.config/containers/systemd/otel-desktop-viewer.container" = { mode = "copy" }
+# Short names (`podman pull alpine`) resolve on Docker Hub without a prompt. A drop-in setting this key replaces the
+# list from registries.conf.
+"~/.config/containers/registries.conf.d/docker-hub.conf" = { content = "unqualified-search-registries = [\"docker.io\"]\n" }
 # podman's credential helper is a registries.conf setting (containers-registries.conf(5)), not read from
 # ~/.docker/config.json. A drop-in leaves /usr/share/containers/registries.conf in force; a user registries.conf would replace it.
 "~/.config/containers/registries.conf.d/gopass.conf" = { content = "credential-helpers = [\"gopass-podman\"]\n" }
