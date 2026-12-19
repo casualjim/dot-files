@@ -164,7 +164,7 @@ export GPG_TTY=$(tty)
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
 
 # The Hindsight hooks of every coding agent read HINDSIGHT_API_TOKEN. On a desktop it is already in the session
-# (hindsight-token.service on Linux, the hindsight-token LaunchAgent on macOS); elsewhere (ssh, headless) fetch it
+# (dev.mise.hindsight-token on Linux, the hindsight-token LaunchAgent on macOS); elsewhere (ssh, headless) fetch it
 # here. fnox prints why when it fails.
 [[ -n ${HINDSIGHT_API_TOKEN-} ]] || export HINDSIGHT_API_TOKEN="$(fnox get --non-interactive HINDSIGHT_API_KEY)"
 

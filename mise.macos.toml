@@ -19,7 +19,7 @@ start_interval = 86400
 stdout_path = "~/Library/Logs/headroom-update.log"
 stderr_path = "~/Library/Logs/headroom-update.log"
 
-# The macOS counterpart of hindsight-token.service: puts HINDSIGHT_API_TOKEN from fnox into the launchd user session at
+# The macOS counterpart of the dev.mise.hindsight-token user unit: puts HINDSIGHT_API_TOKEN from fnox into the launchd user session at
 # login, so apps started from the Dock or Spotlight (and the coding agents they run) inherit it, not only shells.
 # Apps already running keep their old environment. launchctl setenv takes the value as an argument, so it is visible
 # to `ps` while that one command runs; macOS has no way to pass it otherwise.

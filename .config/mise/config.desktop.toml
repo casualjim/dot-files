@@ -41,8 +41,9 @@ MOZ_ENABLE_WAYLAND = "1"
 "~/.config/systemd/user/screensaver.service" = { mode = "copy" }
 "~/.config/systemd/user/keyring-unlock.service" = { mode = "copy" }
 "~/.local/bin/keyring-unlock" = { mode = "copy" }
-# The Hindsight hooks of every coding agent read HINDSIGHT_API_TOKEN; this puts it in the session from fnox.
-"~/.config/systemd/user/hindsight-token.service" = { mode = "copy" }
+# The old hand-written token unit; bootstrap now owns it as dev.mise.hindsight-token (mise.desktop.toml).
+"~/.config/systemd/user/hindsight-token.service" = { mode = "absent" }
+"~/.config/systemd/user/graphical-session-pre.target.wants/hindsight-token.service" = { mode = "absent" }
 # Shadows the packaged D-Bus activation file so a crashed daemon is restarted by keyring-unlock.service,
 # not replaced by a second daemon that never claims the control socket PAM unlocks through.
 "~/.local/share/dbus-1/services/org.freedesktop.secrets.service" = { content = "[D-BUS Service]\nName=org.freedesktop.secrets\nExec=/bin/false\nSystemdService=keyring-unlock.service\n" }

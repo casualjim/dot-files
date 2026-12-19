@@ -173,10 +173,20 @@ enabled = true
 scope = "user"
 enabled = true
 
-# hindsight-token.service is a dotfile; it imports HINDSIGHT_API_TOKEN from fnox before the session starts.
-[bootstrap.services."hindsight-token.service"]
-scope = "user"
-enabled = true
+# Puts HINDSIGHT_API_TOKEN from fnox into the user session before the graphical session starts. Declared here, not as a
+# dotfile unit, so bootstrap rewrites, reloads and restarts it whenever it changes.
+[bootstrap.linux.systemd.units.hindsight-token]
+description = "Put the Hindsight API token from fnox into the user session environment"
+before = ["graphical-session-pre.target"]
+type = "oneshot"
+remain_after_exit = true
+working_directory = "~"
+# ~/.local/bin first: its age-plugin-tpm (`mise run age-plugin-tpm-v2`) reads the p256tagv2 stanzas age 1.4.0 writes.
+environment = { PATH = "%h/.local/bin:%h/.local/share/mise/shims:/usr/bin" }
+# import-environment reads the value from this process's environment, so the token never appears in a command line.
+exec_start = "/bin/sh -c 'HINDSIGHT_API_TOKEN=$$(fnox get --non-interactive HINDSIGHT_API_KEY) && export HINDSIGHT_API_TOKEN && exec systemctl --user import-environment HINDSIGHT_API_TOKEN'"
+exec_stop = "systemctl --user unset-environment HINDSIGHT_API_TOKEN"
+wanted_by = ["graphical-session-pre.target"]
 
 # nirinit.service is a dotfile; it restores the saved niri window layout at login.
 [bootstrap.services."nirinit.service"]

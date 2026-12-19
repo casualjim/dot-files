@@ -341,10 +341,11 @@ config (not the history) from another machine. What is tracked is what goes on t
 
 The Hindsight token is not in `coding-agent.json` (a token there would override the variable). The hooks read
 `HINDSIGHT_API_TOKEN`, filled from the fnox secret `HINDSIGHT_API_KEY` before any app starts, so desktop apps have it
-too: on Linux by `hindsight-token.service` (user systemd, before the graphical session), on macOS by the
+too: on Linux by the `dev.mise.hindsight-token` user unit (before the graphical session), on macOS by the
 `hindsight-token` LaunchAgent (`launchctl setenv` at login, log in `~/Library/Logs/hindsight-token.log`). Other
-shells (ssh, headless) get it from `.zshrc`. After rotating the token, run
-`systemctl --user restart hindsight-token.service` on Linux or
+shells (ssh, headless) get it from `.zshrc`. `mise bootstrap` reruns either one whenever its definition changes.
+Rotating the token changes neither, so after `fnox set -g HINDSIGHT_API_KEY` run
+`systemctl --user restart dev.mise.hindsight-token` on Linux or
 `launchctl kickstart -k gui/$(id -u)/dev.mise.hindsight-token` on macOS, then restart the agents.
 
 ## Tern
