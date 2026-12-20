@@ -10,10 +10,11 @@ set -euo pipefail
 export PATH="$HOME/.local/share/mise/shims:$PATH"
 
 MAX_DAYS=25
-identity="$HOME/.config/fnox/yubikey.txt"
+identity="$HOME/.config/fnox/yubikey-pq.txt"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/yubikey-drill"
 stamp="$state/last-success"
-canary="$state/canary.age"
+# A new name, so the first drill encrypts a fresh canary to the post-quantum recipient.
+canary="$state/canary-pq.age"
 
 if [[ "${1:-}" == "--due" ]]; then
   [[ -f $stamp ]] || exit 0

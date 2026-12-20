@@ -1,6 +1,6 @@
 {
-  "theme": "System",
   "theme_dark": "catppuccin",
+  "pinch_zoom": false,
   "cursor": {
     "programs": true
   },
@@ -11,6 +11,7 @@
   },
   "layout": "Rail",
   "font_size": 14,
+  "ui_font_size": 14,
   "font_family": "Monaspace Neon NF",
   "ui_font": "Mona Sans",
   "code_font": "Monaspace Neon Var",
@@ -38,10 +39,31 @@
         "command": "pi",
         "args": [],
         "env": {}
+      },
+      {
+        "id": "rho",
+        "name": "Rho",
+        "command": "rho",
+        "args": [
+          "acp"
+        ],
+        "env": {}
+      },
+      {
+        "id": "opencode",
+        "name": "OpenCode",
+        "command": "opencode",
+        "args": [
+          "acp"
+        ],
+        "env": {}
       }
     ],
     "own_tools": [
-      "pi"
+      "pi",
+      "rho",
+      "opencode"
     ]
-  }
+  },
+  "theme": "System"
 }

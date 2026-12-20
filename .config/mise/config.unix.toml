@@ -29,8 +29,6 @@ helm = "latest"
 "npm:dockerfile-language-server-nodejs" = "latest"
 "npm:@informalsystems/quint-language-server" = "latest"
 "go:github.com/isaacphi/mcp-language-server" = "latest"
-# Pin a private CPython (3.13 has a wheel for systemd-language-server's lxml 5.4).
-"pipx:systemd-language-server" = { version = "latest", python = "3.13" }
 tealdeer = { version = "latest", postinstall = "tldr --update" }
 gdu = "latest"
 duf = "latest"
@@ -71,7 +69,8 @@ aws-cli = "latest"
 ccache = "latest"
 dive = "latest"
 doctl = "latest"
-"pypi:git-filter-repo" = { version = "latest", python = "3.13" }
+# Rewrites git history; native replacement for git-filter-repo (Python) and bfg (Java).
+"github:Cactusinhand/filter-repo-rs" = "latest"
 glow = "latest"
 sd = "latest"
 tokei = "latest"

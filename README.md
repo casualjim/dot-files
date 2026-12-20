@@ -92,7 +92,7 @@ Voxtype need them.
 | `seal-keyring`, `seal-gpg` | Re-run after changing the keyring or GPG passphrase. |
 | `register-u2f` | Re-run to change which YubiKeys are registered. It rewrites the whole file. |
 | `docker-credential-gopass` | Build the Docker credential helper from the fork (branch `mine`) into `~/.local/bin`. Run after bootstrap; it needs Go from mise and the gopass store (`gopass clone https://github.com/casualjim/gopass`). |
-| `helix-grammars` | Build Helix's tree-sitter grammars (slow). Config is tracked; `runtime/grammars` is build output and is not. The language servers named in `languages.toml` come from mise (TypeScript uses `tsc --lsp` from TypeScript 7). `gotmpl` uses the replacement source pinned by [Helix upstream](https://github.com/helix-editor/helix/pull/14746) because 25.07.1's source is unavailable. |
+| `helix-grammars` | Build Helix's tree-sitter grammars (slow). Config is tracked; `runtime/grammars` is build output and is not. The language servers named in `languages.toml` come from mise, except `systemd-lsp`, which is an OS package (TypeScript uses `tsc --lsp` from TypeScript 7). `gotmpl` uses the replacement source pinned by [Helix upstream](https://github.com/helix-editor/helix/pull/14746) because 25.07.1's source is unavailable. |
 | `hindsight-install` | First time: `npx @vectorize-io/hindsight-coding-agents install all` (detects the agents), then the pi-mimir patch. Clones or fast-forwards `~/github/casualjim/pi-mimir` first (`pi-mimir-sync`). |
 | `hindsight-update` | Update an existing or rsynced Hindsight, then re-apply the patch (`hindsight-patch`; an update wipes it). |
 | `claude-code-config-sync` | Clone or fast-forward `casualjim/claude-code-config` and `bun install`. The Claude hooks in `~/.claude/settings.json` run from that exact path, so do this before using Claude Code on a new machine. |
@@ -470,8 +470,8 @@ YubiKey, Secure Enclave) run on the host. The agent sandbox has no `/dev/tpmrm0`
 | Step | State |
 | --- | --- |
 | 1. SSH: `mlkem768x25519` key exchange, ML-DSA and P-384 host keys (`10-pq.conf` in `mise.arch.toml`) | Done. Deployed and verified on every machine. |
-| 2. TPM plugin with hybrid keys: task `age-plugin-tpm-v2`, run by `mise bootstrap` on Arch | Done. Installed on galileo. |
-| 3. fnox: move to hybrid recipients only, then re-encrypt | Waiting for every machine's hybrid key |
+| 2. TPM plugin with hybrid keys: task `age-plugin-tpm-v2`, run by `mise bootstrap` on Arch | Done. Installed on galileo and euclides. |
+| 3. fnox: move to hybrid recipients only, then re-encrypt | Every hybrid key is in `~/.config/fnox/config.toml`. Next: the round trip, then `fnox reencrypt -p age` |
 | 4. gopass: move from GPG to age with hybrid recipients | After step 3 |
 
 Hybrid keys are ML-KEM-768 + P-256 (`age1tagpq1…`), or ML-KEM-768 inside the Secure Enclave on the Mac.
@@ -508,9 +508,11 @@ Arch with a TPM:
 Mac:
 
 1. `mise dot apply`, then `mise bootstrap`.
-2. `age-plugin-se keygen --pq --access-control=<same as the current key> -o ~/.config/fnox/se-pq.txt`. The current
-   key's `# access control:` line shows its setting. `--pq` always makes an `age1tagpq1…` recipient, the same type
-   as the TPM and YubiKey keys. Append the `Public key:` it prints to `~/.config/fnox/pq-recipients.txt`.
+2. `age-plugin-se keygen --pq --access-control=none -o ~/.config/fnox/se-pq.txt`. This is the Mac's first Secure
+   Enclave key. `none` means no Touch ID prompt, so the `hindsight-token` launchd agent (`fnox get
+   --non-interactive`) can decrypt at login, the same unattended model as the TPM key without a PIN. `--pq` always
+   makes an `age1tagpq1…` recipient, the same type as the TPM and YubiKey keys. Append the `Public key:` it prints
+   to `~/.config/fnox/pq-recipients.txt`.
 
 YubiKey recovery key, once, on any machine with the key plugged in and `age-plugin-yubikey` 0.6.0 or newer:
 
@@ -525,18 +527,28 @@ Mark a row done when its recipient is in `pq-recipients.txt`. Add a row for any 
 | Machine | Key | State |
 | --- | --- | --- |
 | galileo | TPM | done |
-| euclides | TPM | pending |
-| descartes | Secure Enclave | pending |
+| euclides | TPM | done |
+| descartes | Secure Enclave | done |
 | (any) | YubiKey recovery | done (generated on galileo) |
 
 ### Cutover (once, after every row is done)
 
-1. Round trip on a throwaway secret first. Have fnox encrypt it to every hybrid recipient, then decrypt it with
-   each identity. This settles two open questions: whether fnox needs `age-plugin-tagpq` on PATH, and whether
-   the Secure Enclave plugin's stanza works with the others.
-2. Replace the fnox recipient list with the recipients in `~/.config/fnox/pq-recipients.txt` only, point fnox at
-   the `*-pq.txt` identities, and run `fnox reencrypt -p age`.
-3. Update [fnox keys](#fnox-keys-age-hardware-backed) to describe the new keys, and mark step 3 done.
+Recipients (encrypt) and the identity (decrypt) are separate in fnox. `fnox reencrypt` decrypts every secret with
+the identity, then encrypts it to the recipients. So during the switch each machine's identity file holds its old
+key and its new key, and only the recipients change.
+
+1. On every machine, put the new identity next to the old one in the file fnox decrypts with (`key_file`, or
+   `~/.config/fnox/age.txt` by default): append the `AGE-PLUGIN-…` line of the `*-pq.txt` file. Keep the old line.
+   `fnox get HINDSIGHT_API_KEY` must still work afterwards.
+2. On one machine, set `recipients` to the `age1tagpq1…` keys only (drop every `age1tag1…` and `age1yubikey1…`;
+   age refuses a mix). Existing secrets still decrypt, with the old key line.
+3. Round trip on a throwaway secret: `fnox set PQ_CANARY "$(date)"`, copy the config to the other machines, then
+   `fnox get PQ_CANARY` on every machine and once with the YubiKey identity. This settles whether fnox needs
+   `age-plugin-tagpq` on PATH and whether the Secure Enclave stanza works with the others.
+4. `fnox reencrypt -p age --dry-run`, then `fnox reencrypt -p age`. Copy the config to the other machines.
+5. Once every machine decrypts the re-encrypted config, remove the old key line from each identity file and
+   `fnox remove PQ_CANARY`.
+6. Update [fnox keys](#fnox-keys-age-hardware-backed) to describe the new keys, and mark step 3 done.
 
 gopass comes after that. Run `gopass convert --crypto age --move=false` on a copy, add the hybrid recipients with
 `gopass recipients add`, and check that every machine decrypts. Then cut over and rotate the long-lived secrets,

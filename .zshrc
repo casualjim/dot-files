@@ -2,7 +2,8 @@
 # Tern names its executable in TERN_EXE in the shells it starts (its own shell integration keys off it).
 # Inside Tern the prompt is Tern's, so powerlevel10k is not loaded: neither its instant prompt and config
 # here nor its plugin (see `conditional:outside_tern` in ~/.zsh_plugins.txt).
-outside_tern() { [[ -z ${TERN_EXE-} ]] }
+#outside_tern() { [[ -z ${TERN_EXE-} ]] }
+outside_tern() { true }
 # Antidote `conditional:` predicates in ~/.zsh_plugins.txt for OS-only plugins.
 is_macos() { [[ $OSTYPE == darwin* ]] }
 is_linux() { [[ $OSTYPE == linux* ]] }

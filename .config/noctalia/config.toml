@@ -61,14 +61,14 @@ pre_action_fade_seconds = 3.0
 # Needs the patched noctalia (~/github/noctalia-dev/noctalia, issue #4830).
 [idle.behavior.screensaver]
 action = "command"
-timeout = 120
+timeout = 300
 command = "systemctl --user start screensaver.service"
 resume_command = "systemctl --user stop screensaver.service"
 ignore_inhibitors = ["logind"]
 
 [idle.behavior.lock]
 action = "lock"
-timeout = 300
+timeout = 600
 ignore_inhibitors = ["logind"]
 
 [idle.behavior.screen-off]

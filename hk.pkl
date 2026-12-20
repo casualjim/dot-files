@@ -16,7 +16,9 @@ fail_fast = false
 
 local linters = new Mapping<String, Step> {
   // Secrets: this repo is public.
-  ["betterleaks"] = Builtins.betterleaks
+  ["betterleaks"] = (Builtins.betterleaks) {
+    check = "betterleaks auto --redact --no-banner {{files}}"
+  }
   ["detect_private_key"] = Builtins.detect_private_key
 
   // Repo hygiene.

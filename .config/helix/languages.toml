@@ -23,9 +23,8 @@ args = ["--stdio"]
 [language-server.taplo]
 config = {}
 
-[language-server.systemd-language-server]
-command = "systemd-language-server"
-args = ["--stdio"]
+[language-server.systemd-lsp]
+command = "systemd-lsp"
 
 # TypeScript 7's native compiler is the language server (`tsc --lsp --stdio`); the
 # typescript-language-server wrapper is not needed.
@@ -136,7 +135,7 @@ file-types = [
   "nspawn",
 ]
 comment-token = "#"
-language-servers = ["systemd-language-server", "remark"]
+language-servers = ["systemd-lsp", "remark"]
 
 # Helix 25.07.1's bundled gotmpl source is unavailable; use Helix upstream's replacement.
 [[grammar]]

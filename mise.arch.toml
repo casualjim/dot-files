@@ -69,6 +69,8 @@ pre-packages = "test -f /var/lib/pacman/sync/smol-machines.db || sudo pacman -Sy
 # valkey-cli (also installs the server, which stays stopped) and the Gitea CLI (`tea`).
 "pacman:valkey" = "latest"
 "pacman:gitea-cli" = "latest"
+# Language server for systemd units, named in .config/helix/languages.toml.
+"pacman:systemd-lsp" = "latest"
 # prettyping: a single bash script that wraps ping (used by the ping alias).
 "pacman:prettyping" = "latest"
 # xmllint, used by the hk XML check.

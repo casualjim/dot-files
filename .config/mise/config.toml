@@ -57,3 +57,7 @@ AWS_LC_SYS_USE_SYSTEM = "0"
 "~/.p10k.zsh" = { variants = [{ os = "unix" }] }
 "~/.zsh_plugins.txt" = { variants = [{ os = "unix" }] }
 "~/.zshrc" = { variants = [{ os = "unix" }] }
+
+[tools]
+fnox = "latest"
+opencode = "latest"
