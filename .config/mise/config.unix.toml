@@ -83,8 +83,6 @@ codex = "latest"
 agy = "latest"
 claude = "latest"
 herdr = "latest"
-"github:matthewyjiang/rho" = "latest"
-"github:matthewyjiang/rho-ui" = "latest"
 
 [tools.rust]
 version = "stable"

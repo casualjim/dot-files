@@ -24,6 +24,7 @@
   "surface_diffs": "Split",
   "surface_tab_width": 2,
   "surface_chat": "Spine",
+  "native_prompt": false,
   "prompt_style": "catppuccin",
   "git": {
     "external_editor": "zed --wait",
@@ -41,15 +42,6 @@
         "env": {}
       },
       {
-        "id": "rho",
-        "name": "Rho",
-        "command": "rho",
-        "args": [
-          "acp"
-        ],
-        "env": {}
-      },
-      {
         "id": "opencode",
         "name": "OpenCode",
         "command": "opencode",
@@ -61,7 +53,6 @@
     ],
     "own_tools": [
       "pi",
-      "rho",
       "opencode"
     ]
   },
