@@ -5,7 +5,6 @@
 [bootstrap.packages]
 "pacman:cachy-update" = "latest"
 "pacman:brave-bin" = "latest"
-"pacman:claude-desktop" = "latest"
 "pacman:zed" = "latest"
 "pacman:ghostty" = "latest"
 "pacman:ghidra" = "latest"
