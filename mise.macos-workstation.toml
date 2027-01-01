@@ -1,0 +1,14 @@
+# Optional macOS apps. Select with `mise -E macos-workstation bootstrap --save-env`.
+
+[bootstrap.packages]
+"brew-cask:artcraft-launcher" = "latest"
+"brew-cask:balenaetcher" = "latest"
+"brew-cask:chatgpt" = "latest"
+"brew-cask:discord" = "latest"
+"brew-cask:dropbox" = "latest"
+"brew-cask:inkscape" = "latest"
+"brew-cask:lobehub" = "latest"
+"brew-cask:telegram-desktop" = "latest"
+"brew-cask:whatsapp" = "latest"
+"brew-cask:yubico-authenticator" = "latest"
+"brew-cask:zen" = "latest"

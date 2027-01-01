@@ -23,7 +23,8 @@ Nothing secret lives here. See [Secrets](#secrets).
 | `mise.fprint.toml` | A machine with a fingerprint reader: the PAM file that tries it first. |
 | `mise.luks.toml` | Opt-in, for a LUKS root booted by Limine: the systemd initramfs drop-in for FIDO2 unlock, `rebuild-initramfs` and `enroll-fido2`. A machine that already boots the way it should leaves it out. |
 | `mise.headless.toml` | Opt-in, for a machine without a desktop reached remotely: the `tern-remote` user service and the `linger` task. |
-| `mise.macos.toml` | macOS (loaded automatically): Homebrew formulae and casks. A tool mise can install lives in mise `[tools]` instead; brew keeps libraries, apps, fonts and CLIs without a mise build. `mise bootstrap packages prune --manager brew` removes anything undeclared. |
+| `mise.macos.toml` | Default macOS profile (loaded automatically): Homebrew formulae and casks. A tool mise can install lives in mise `[tools]` instead; brew keeps libraries, apps, fonts and CLIs without a mise build. |
+| `mise.macos-workstation.toml` | Opt-in macOS profile: additional Homebrew casks. |
 | `mise.windows.toml` | Native Windows (loaded automatically): WinGet desktop apps and system packages, PowerShell 7, Windows Terminal, MSVC/SDK, Gpg4win, Podman with WSL 2, and mise shims. |
 | `.config/mise/config.toml` | Shared mise settings, environment, and dotfile declarations. |
 | `.config/mise/conf.d/dot-files-tools.toml` | Shared tool defaults, deployed into the global mise config so shims work outside this checkout. |
@@ -49,8 +50,14 @@ mise -E arch,desktop bootstrap --save-env
 
 Use `arch,headless` on a headless Arch machine or `ubuntu` on Ubuntu. Add `fprint` and `luks`
 only where they apply (galileo uses `arch,desktop,fprint,luks`). `--save-env` persists the
-selection for subsequent runs. On macOS, omit `-E` and `--save-env`; the `macos` environment
-loads automatically. Homebrew must already be installed.
+selection for subsequent runs.
+
+On macOS, Homebrew must already be installed. `mise bootstrap` loads the default macOS profile
+automatically. To also install the optional workstation apps, run
+`mise -E macos-workstation bootstrap --save-env`.
+
+`mise bootstrap packages prune --manager brew` removes packages not declared by the active
+profiles. Keep `macos-workstation` active when pruning if you want to keep its apps.
 
 `mise dot apply` links the global mise config and deploys Linux user units before bootstrap
 enables them. It will not overwrite a conflicting regular file unless you pass `--force`.
