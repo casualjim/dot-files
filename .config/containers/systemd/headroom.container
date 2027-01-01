@@ -13,6 +13,8 @@ AutoUpdate=registry
 ContainerName=headroom
 # Same as compose's `init: true`: an init process as PID 1 forwards signals and reaps zombies.
 RunInit=true
+# Preserve host loopback across pasta so Headroom's /v1/compress guard accepts local requests.
+Network=pasta:--host-lo-to-ns-lo
 PublishPort=127.0.0.1:8788:8787
 Environment=HEADROOM_HOST=0.0.0.0
 Environment=HEADROOM_PORT=8787
